@@ -1,0 +1,61 @@
+issue_id,channel,reported_at,reporter_role,university,course,raw_text
+ISS-001,In-app feedback,2026-11-24 09:05,student,University A,Python Programming,The video for Session 4 (Lists) just shows a spinning circle and never plays. Tried Chrome and Edge.
+ISS-002,IDE report,2026-11-24 13:41,student,University B,Web Development,IDE took around 25-30 seconds to open today. Is this normal?
+ISS-003,IDE report,2026-11-24 18:17,student,University C,DSA,IDE took almost 3 minutes to load before I could type anything. Lab was half over by then.
+ISS-004,IDE report,2026-11-24 22:53,student,University A,Web Development,"Workspace reloaded when I came back from lunch, around 40 minutes later. Lost my terminal history."
+ISS-005,IDE report,2026-11-25 03:29,student,University B,Python Programming,IDE keeps reloading every few minutes while I'm typing. Lost my code twice in today's lab.
+ISS-006,IDE report,2026-11-25 08:05,student,University B,Python Programming,Same reload problem in lab - page refreshes on its own while I'm writing code.
+ISS-007,Instructor ticket,2026-11-25 12:41,instructor,University D,Python Programming,Several students say the IDE refreshes in the middle of typing during lab and they lose code. Please check.
+ISS-008,In-app feedback,2026-11-25 17:17,student,University C,SQL & Databases,Graded question 'Customers with Orders': my query returns the right rows but the test says wrong. Even the Get Help solution fails the test!
+ISS-009,Instructor ticket,2026-11-25 21:53,instructor,University C,SQL & Databases,"For 'Customers with Orders', students' correct answers are failing. Looks like the expected output only has INNER JOIN rows but the question asks for all customers."
+ISS-010,In-app feedback,2026-11-26 02:29,student,University E,SQL & Databases,"Customers with Orders test failing for my correct query. Please fix, it's a graded assignment."
+ISS-011,In-app feedback,2026-11-26 07:05,student,University D,DSA,My code fails test case 3 in 'Two Sum'. I think the test is wrong. The Get Help solution passes though.
+ISS-012,Email escalation,2026-11-26 11:41,program ops,University F,GenAI Foundations,GenAI Session 7 notebook fails with 'model text-davinci-003 has been retired'. Lab is tomorrow and the whole class will be blocked.
+ISS-013,In-app feedback,2026-11-26 16:17,student,University A,Python Programming,"Slide 12 of Session 6 says lists are immutable. Isn't that wrong? Tuples are immutable, not lists."
+ISS-014,In-app feedback,2026-11-26 20:53,student,University B,Python Programming,Small typo on slide 3 of Session 2: 'pritn' instead of 'print'.
+ISS-015,In-app feedback,2026-11-27 01:29,student,University C,Python Programming,Session 2 slide 3 has 'pritn' - typo.
+ISS-016,Instructor ticket,2026-11-27 06:05,instructor,University D,Web Development,The 'Intro to React Hooks' PPT link says 'You need access. Request access.' My class is at 2 PM today.
+ISS-017,Instructor ticket,2026-11-27 10:41,instructor,University E,Web Development,There is no deck or video in the portal for Session 14 'React Context'. Session is scheduled for Monday.
+ISS-018,In-app feedback,2026-11-27 15:17,student,University A,DSA,"Practice set 5 asks about recursion, but we haven't learnt recursion yet - it's next week's topic."
+ISS-019,In-app feedback,2026-11-27 19:53,student,University B,DSA,"Our instructor said hashing is self-learning this semester, but nobody told us and the module quiz has hashing questions."
+ISS-020,In-app feedback,2026-11-28 00:29,student,University C,SQL & Databases,Can we get more examples on GROUP BY with HAVING? The session felt short.
+ISS-021,Instructor ticket,2026-11-28 05:05,instructor,University D,Python Programming,Session 9 deck has 70 slides - too much for one class.
+ISS-022,Instructor ticket,2026-11-28 09:41,instructor,University E,Python Programming,Session 11 has a 55-minute video and an 82-slide deck for a 90-minute slot. We can't finish it.
+ISS-023,Email escalation,2026-11-28 14:17,program ops,University F,Python Programming,My QA rating for last week's class was 2/5. I think the reviewer was unfair and didn't watch the full session. - Instructor
+ISS-024,In-app feedback,2026-11-28 18:53,student,University A,Python Programming,"Thanks, the session was really good!"
+ISS-025,In-app feedback,2026-11-28 23:29,student,University C,DSA,ok
+ISS-026,In-app feedback,2026-11-29 04:05,student,University A,DSA,Module Quiz 3 submitted on its own after 10 minutes! I had only done 6 questions. It's single attempt.
+ISS-027,In-app feedback,2026-11-29 08:41,student,University A,DSA,"DSA module quiz 3 auto submitted for me too, around 10 min."
+ISS-028,In-app feedback,2026-11-29 13:17,student,University B,DSA,Quiz 3 closed suddenly and showed 'Submitted'. Timer still showed 20 minutes left.
+ISS-029,Program ops ticket,2026-11-29 17:53,program ops,University E,DSA,Module Quiz 3 auto-submitted for multiple students in Section 2 at about the 10-minute mark. Students are asking for a re-attempt.
+ISS-030,Program ops ticket,2026-11-29 22:29,program ops,University D,Cloud Computing,Please move the Cloud Computing unit to next semester - lab machines are not ready.
+ISS-031,Instructor ticket,2026-11-30 03:05,instructor,University B,Python Programming,Campus Wi-Fi in Lab 3 drops every 10 minutes. Students can't keep the IDE connected.
+ISS-032,IDE report,2026-11-30 07:41,student,University C,Web Development,"npm start fails: 'Node version 14 not supported, requires >=18'."
+ISS-033,IDE report,2026-11-30 12:17,student,University D,Web Development,Getting 'requires Node >=18' error when running the React project.
+ISS-034,IDE report,2026-11-30 16:53,student,University E,Python Programming,"Clicking Run gives 'Internal Server Error 502' for any code, even print('hi'). Happening during lab."
+ISS-035,In-app feedback,2026-11-30 21:29,student,University F,GenAI Foundations,Quiz question 4 has two correct options - B and D are both valid answers.
+ISS-036,Program ops ticket,2026-12-01 02:05,program ops,University A,Aptitude,Aptitude Module Quiz 2 is showing 15 questions instead of 25 and the timer is 10 minutes instead of 30. It's scheduled in class today.
+ISS-037,In-app feedback,2026-12-01 06:41,student,University B,Web Development,My progress shows 60% but I have completed all the units.
+ISS-038,Email escalation,2026-12-01 11:17,program ops,University C,DSA,Students who missed the mid-sem because of the college fest are asking for a re-attempt.
+ISS-039,Program ops ticket,2026-12-01 15:53,program ops,University D,DSA,The DSA instructor hasn't turned up for the last 2 sessions.
+ISS-040,In-app feedback,2026-12-01 20:29,student,University E,Python Programming,"Unit 'File Handling' shows 'Coming soon', but the instructor taught it in class today."
+ISS-041,In-app feedback,2026-12-02 01:05,student,University A,SQL & Databases,"In the Session 5 reading material, the output table for the SUM example shows 450 but the correct total is 540."
+ISS-042,In-app feedback,2026-12-02 05:41,student,University F,GenAI Foundations,"Video audio goes out of sync from minute 12 onwards. The transcript below the video is fine, so I read that."
+ISS-043,In-app feedback,2026-12-02 10:17,student,University C,DSA,Can the IDE have a dark mode please?
+ISS-044,IDE report,2026-12-02 14:53,student,University B,DSA,My submission for the graded assignment has shown 'Evaluation pending' for 2 hours.
+ISS-045,Instructor ticket,2026-12-02 19:29,instructor,University E,SQL & Databases,"Expected output for 'Top 3 Products' shows 4 rows, but the question asks for the top 3."
+ISS-046,In-app feedback,2026-12-03 00:05,student,University A,Aptitude,The explanation for Q7 in Time & Work practice is confusing - I couldn't follow the steps.
+ISS-047,In-app feedback,2026-12-03 04:41,student,University D,Python Programming,Font on the slides is too small to read on the classroom projector.
+ISS-048,Program ops ticket,2026-12-03 09:17,program ops,University F,GenAI Foundations,Students in Section 1 also get 'model retired' error in the Session 7 notebook.
+ISS-049,In-app feedback,2026-12-03 13:53,student,University C,Web Development,Can't open the 'CSS Flexbox' PPT - it asks me to sign in with a different account.
+ISS-050,In-app feedback,2026-12-03 18:29,student,University B,DSA,The quiz was too hard and the time wasn't enough.
+ISS-051,Email escalation,2026-12-03 23:05,program ops,University D,Web Development,The 2nd-year assessment was opened to 1st-year students today by mistake. Some have already attempted it.
+ISS-052,IDE report,2026-12-04 03:41,student,University A,Web Development,"Preview panel shows a blank page and the console says 'server not started'. I just clicked Preview, didn't run any command."
+ISS-053,IDE report,2026-12-04 08:17,student,University E,DSA,'Network error' when I submit 'Matrix Rotation'. All other questions submit fine on the same Wi-Fi.
+ISS-054,IDE report,2026-12-04 12:53,student,University B,DSA,Matrix Rotation keeps saying network error on submit. Other problems work.
+ISS-055,In-app feedback,2026-12-04 17:29,student,University C,GenAI Foundations,Is there a certificate after completing this course?
+ISS-056,Instructor ticket,2026-12-04 22:05,instructor,University F,DSA,"Session 18 deck is on Dijkstra, but the attached video is about BFS - wrong video."
+ISS-057,In-app feedback,2026-12-05 02:41,student,University A,Python Programming,Quiz score shows 0 although I answered all questions. My friend's score shows correctly.
+ISS-058,In-app feedback,2026-12-05 07:17,student,University D,SQL & Databases,"Our university syllabus includes Triggers, but there is no session on Triggers in the course."
+ISS-059,IDE report,2026-12-05 11:53,student,University B,Python Programming,IDE won't open at all - 'Workspace could not be created'. It's been 20 minutes.
+ISS-060,Email escalation,2026-12-05 16:29,program ops,University E,Python Programming,Students say the IDE is very slow on campus only; at home it works fine.

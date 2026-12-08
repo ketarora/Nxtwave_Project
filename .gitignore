@@ -1,0 +1,21 @@
+# Secrets & local API keys (NEVER commit)
+api_key
+.env
+.env.*
+
+# Runtime HITL session state
+submission/overrides.json
+submission/session_issues.json
+
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+scratch_*
