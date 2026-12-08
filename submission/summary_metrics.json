@@ -1,0 +1,340 @@
+{
+  "total_issues": 60,
+  "by_queue": {
+    "Resolution": 42,
+    "Close": 7,
+    "Initiatives": 6,
+    "Route out": 5
+  },
+  "by_category": {
+    "RA": 6,
+    "NI": 7,
+    "ID": 9,
+    "AQ": 10,
+    "CA": 8,
+    "CR": 9,
+    "RO": 5,
+    "AD": 6
+  },
+  "by_priority": {
+    "P0": 26,
+    "-": 18,
+    "P2": 4,
+    "P1": 8,
+    "P3": 4
+  },
+  "by_owner": {
+    "Content Ops Team": 8,
+    "Support Team": 7,
+    "IDE Platform Team": 10,
+    "Subject Content Team": 16,
+    "Curriculum Team": 8,
+    "Instructor QA Team": 1,
+    "Learning Portal Team": 6,
+    "Campus IT Team": 2,
+    "Assessments Team": 1,
+    "Academics Team": 1
+  },
+  "duplicate_clusters": {
+    "CLU-01": [
+      "ISS-005",
+      "ISS-006",
+      "ISS-007"
+    ],
+    "CLU-02": [
+      "ISS-008",
+      "ISS-009",
+      "ISS-010"
+    ],
+    "CLU-03": [
+      "ISS-012",
+      "ISS-048"
+    ],
+    "CLU-04": [
+      "ISS-014",
+      "ISS-015"
+    ],
+    "CLU-05": [
+      "ISS-026",
+      "ISS-027",
+      "ISS-028",
+      "ISS-029"
+    ],
+    "CLU-06": [
+      "ISS-032",
+      "ISS-033"
+    ],
+    "CLU-07": [
+      "ISS-053",
+      "ISS-054"
+    ]
+  },
+  "p0_ordered": [
+    {
+      "issue_id": "ISS-036",
+      "sub_category": "AQ-4",
+      "owner_team": "Content Ops Team",
+      "total_score": 10,
+      "override_applied": "Yes",
+      "cluster_id": "-",
+      "one_line_summary": "Aptitude Module Quiz 2 is showing 15 questions instead of 25 and the timer is 10 minu..."
+    },
+    {
+      "issue_id": "ISS-026",
+      "sub_category": "AD-1",
+      "owner_team": "Learning Portal Team",
+      "total_score": 8,
+      "override_applied": "No",
+      "cluster_id": "CLU-05",
+      "one_line_summary": "Module Quiz 3 submitted on its own after 10 minutes"
+    },
+    {
+      "issue_id": "ISS-027",
+      "sub_category": "AD-1",
+      "owner_team": "Learning Portal Team",
+      "total_score": 8,
+      "override_applied": "No",
+      "cluster_id": "CLU-05",
+      "one_line_summary": "DSA module quiz 3 auto submitted for me too, around 10 min."
+    },
+    {
+      "issue_id": "ISS-028",
+      "sub_category": "AD-1",
+      "owner_team": "Learning Portal Team",
+      "total_score": 8,
+      "override_applied": "No",
+      "cluster_id": "CLU-05",
+      "one_line_summary": "Quiz 3 closed suddenly and showed 'Submitted'. Timer still showed 20 minutes left."
+    },
+    {
+      "issue_id": "ISS-029",
+      "sub_category": "AD-1",
+      "owner_team": "Learning Portal Team",
+      "total_score": 8,
+      "override_applied": "No",
+      "cluster_id": "CLU-05",
+      "one_line_summary": "Module Quiz 3 auto-submitted for multiple students in Section 2 at about the 10-minut..."
+    },
+    {
+      "issue_id": "ISS-051",
+      "sub_category": "AQ-4",
+      "owner_team": "Content Ops Team",
+      "total_score": 8,
+      "override_applied": "Yes",
+      "cluster_id": "-",
+      "one_line_summary": "The 2nd-year assessment was opened to 1st-year students today by mistake"
+    },
+    {
+      "issue_id": "ISS-012",
+      "sub_category": "CA-2",
+      "owner_team": "Subject Content Team",
+      "total_score": 7,
+      "override_applied": "Yes",
+      "cluster_id": "CLU-03",
+      "one_line_summary": "GenAI Session 7 notebook fails with 'model text-davinci-003 has been retired'"
+    },
+    {
+      "issue_id": "ISS-016",
+      "sub_category": "RA-1",
+      "owner_team": "Content Ops Team",
+      "total_score": 7,
+      "override_applied": "Yes",
+      "cluster_id": "-",
+      "one_line_summary": "The 'Intro to React Hooks' PPT link says 'You need access"
+    },
+    {
+      "issue_id": "ISS-017",
+      "sub_category": "CR-1",
+      "owner_team": "Curriculum Team",
+      "total_score": 7,
+      "override_applied": "Yes",
+      "cluster_id": "-",
+      "one_line_summary": "There is no deck or video in the portal for Session 14 'React Context'"
+    },
+    {
+      "issue_id": "ISS-019",
+      "sub_category": "CR-5",
+      "owner_team": "Curriculum Team",
+      "total_score": 7,
+      "override_applied": "No",
+      "cluster_id": "-",
+      "one_line_summary": "Our instructor said hashing is self-learning this semester, but nobody told us and th..."
+    },
+    {
+      "issue_id": "ISS-022",
+      "sub_category": "CR-2",
+      "owner_team": "Curriculum Team",
+      "total_score": 7,
+      "override_applied": "Yes",
+      "cluster_id": "-",
+      "one_line_summary": "Session 11 has a 55-minute video and an 82-slide deck for a 90-minute slot"
+    },
+    {
+      "issue_id": "ISS-040",
+      "sub_category": "RA-3",
+      "owner_team": "Content Ops Team",
+      "total_score": 7,
+      "override_applied": "Yes",
+      "cluster_id": "-",
+      "one_line_summary": "Unit 'File Handling' shows 'Coming soon', but the instructor taught it in class today."
+    },
+    {
+      "issue_id": "ISS-053",
+      "sub_category": "AQ-5",
+      "owner_team": "Subject Content Team",
+      "total_score": 7,
+      "override_applied": "Yes",
+      "cluster_id": "CLU-07",
+      "one_line_summary": "'Network error' when I submit 'Matrix Rotation'"
+    },
+    {
+      "issue_id": "ISS-054",
+      "sub_category": "AQ-5",
+      "owner_team": "Subject Content Team",
+      "total_score": 7,
+      "override_applied": "Yes",
+      "cluster_id": "CLU-07",
+      "one_line_summary": "Matrix Rotation keeps saying network error on submit. Other problems work."
+    },
+    {
+      "issue_id": "ISS-008",
+      "sub_category": "AQ-1",
+      "owner_team": "Subject Content Team",
+      "total_score": 6,
+      "override_applied": "Yes",
+      "cluster_id": "CLU-02",
+      "one_line_summary": "Graded question 'Customers with Orders': my query returns the right rows but the test..."
+    },
+    {
+      "issue_id": "ISS-009",
+      "sub_category": "AQ-1",
+      "owner_team": "Subject Content Team",
+      "total_score": 6,
+      "override_applied": "Yes",
+      "cluster_id": "CLU-02",
+      "one_line_summary": "For 'Customers with Orders', students' correct answers are failing"
+    },
+    {
+      "issue_id": "ISS-010",
+      "sub_category": "AQ-1",
+      "owner_team": "Subject Content Team",
+      "total_score": 6,
+      "override_applied": "Yes",
+      "cluster_id": "CLU-02",
+      "one_line_summary": "Customers with Orders test failing for my correct query"
+    },
+    {
+      "issue_id": "ISS-035",
+      "sub_category": "AQ-2",
+      "owner_team": "Subject Content Team",
+      "total_score": 5,
+      "override_applied": "Yes",
+      "cluster_id": "-",
+      "one_line_summary": "Quiz question 4 has two correct options - B and D are both valid answers."
+    },
+    {
+      "issue_id": "ISS-045",
+      "sub_category": "AQ-2",
+      "owner_team": "Subject Content Team",
+      "total_score": 5,
+      "override_applied": "Yes",
+      "cluster_id": "-",
+      "one_line_summary": "Expected output for 'Top 3 Products' shows 4 rows, but the question asks for the top 3."
+    },
+    {
+      "issue_id": "ISS-048",
+      "sub_category": "CA-2",
+      "owner_team": "Subject Content Team",
+      "total_score": 5,
+      "override_applied": "Yes",
+      "cluster_id": "CLU-03",
+      "one_line_summary": "Students in Section 1 also get 'model retired' error in the Session 7 notebook."
+    },
+    {
+      "issue_id": "ISS-056",
+      "sub_category": "RA-2",
+      "owner_team": "Content Ops Team",
+      "total_score": 5,
+      "override_applied": "Yes",
+      "cluster_id": "-",
+      "one_line_summary": "Session 18 deck is on Dijkstra, but the attached video is about BFS - wrong video."
+    },
+    {
+      "issue_id": "ISS-001",
+      "sub_category": "RA-2",
+      "owner_team": "Content Ops Team",
+      "total_score": 3,
+      "override_applied": "Yes",
+      "cluster_id": "-",
+      "one_line_summary": "The video for Session 4 (Lists) just shows a spinning circle and never plays"
+    },
+    {
+      "issue_id": "ISS-049",
+      "sub_category": "RA-1",
+      "owner_team": "Content Ops Team",
+      "total_score": 3,
+      "override_applied": "Yes",
+      "cluster_id": "-",
+      "one_line_summary": "Can't open the 'CSS Flexbox' PPT - it asks me to sign in with a different account."
+    },
+    {
+      "issue_id": "ISS-013",
+      "sub_category": "CA-1",
+      "owner_team": "Subject Content Team",
+      "total_score": 2,
+      "override_applied": "Yes",
+      "cluster_id": "-",
+      "one_line_summary": "Slide 12 of Session 6 says lists are immutable"
+    },
+    {
+      "issue_id": "ISS-041",
+      "sub_category": "CA-2",
+      "owner_team": "Subject Content Team",
+      "total_score": 2,
+      "override_applied": "Yes",
+      "cluster_id": "-",
+      "one_line_summary": "In the Session 5 reading material, the output table for the SUM example shows 450 but..."
+    },
+    {
+      "issue_id": "ISS-042",
+      "sub_category": "RA-2",
+      "owner_team": "Content Ops Team",
+      "total_score": 0,
+      "override_applied": "Yes",
+      "cluster_id": "-",
+      "one_line_summary": "Video audio goes out of sync from minute 12 onwards"
+    }
+  ],
+  "flagged_for_review": [
+    {
+      "issue_id": "ISS-021",
+      "sub_category": "CR-3",
+      "confidence": 0.78,
+      "review_flag": "CR-2 requires BOTH video >40m AND deck >60 slides (observed video=unspecified, slides=70); routed to CR-3."
+    },
+    {
+      "issue_id": "ISS-029",
+      "sub_category": "AD-1",
+      "confidence": 0.86,
+      "review_flag": "Dual-intent: primary AD-1 platform defect, plus RO-4 re-attempt request for Assessments Team."
+    },
+    {
+      "issue_id": "ISS-030",
+      "sub_category": "CR-4",
+      "confidence": 0.82,
+      "review_flag": "Secondary dependency: mentions lab machine readiness (Campus IT / RO-3)."
+    },
+    {
+      "issue_id": "ISS-034",
+      "sub_category": "ID-3",
+      "confidence": 0.94,
+      "review_flag": "Policy watch: 502 blocks lab but ID-3 has no P0 override (P1 by rule)."
+    },
+    {
+      "issue_id": "ISS-050",
+      "sub_category": "CR-3",
+      "confidence": 0.85,
+      "review_flag": "Feedback mentions difficulty and time ('too hard' explicitly maps to CR-3)."
+    }
+  ]
+}
