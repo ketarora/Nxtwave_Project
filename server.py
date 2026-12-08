@@ -158,12 +158,16 @@ def _smart_triage(
         if ck in _llm_signal_cache:
             return dict(_llm_signal_cache[ck])
         if target_issue_id is not None and row.get("issue_id") != target_issue_id:
-            return _detect_signals_local(row)
+            sig = _detect_signals_local(row)
+            sig["_extraction_source"] = "deterministic-local"
+            return sig
         sig = _classify_with_llm(row, provider=provider)
         if sig is not None:
             _llm_signal_cache[ck] = dict(sig)
             return sig
-        return _detect_signals_local(row)
+        sig = _detect_signals_local(row)
+        sig["_extraction_source"] = "deterministic-local (LLM fallback)"
+        return sig
 
     return triage_batch(rows, use_llm=True, provider=provider, llm_extractor=smart_extractor)
 

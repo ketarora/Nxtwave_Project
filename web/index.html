@@ -1,142 +1,280 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Student Issue Triage Copilot — Applied AI PM Release 1</title>
+  <script>
+    (() => {
+      try {
+        const qp = new URLSearchParams(window.location.search).get("theme");
+        const saved = localStorage.getItem("triage_theme_v1");
+        const t = (qp === "light" || qp === "dark") ? qp : (saved === "light" || saved === "dark" ? saved : "light");
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
   <style>
-    :root {
-      --bg: #0b1020;
-      --surface: #121a2f;
-      --surface-2: #18233e;
-      --border: #263458;
-      --text: #e8eefc;
-      --muted: #93a3c7;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --p0: #ef4444;
-      --p1: #f97316;
-      --p2: #eab308;
-      --p3: #3b82f6;
-      --ok: #10b981;
+    :root,
+    [data-theme="light"] {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-2: #f4f4f5;
+      --surface-hover: #f4f4f5;
+      --header-bg: rgba(255, 255, 255, 0.92);
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --text: #18181b;
+      --text-2: #3f3f46;
+      --muted: #71717a;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.08);
+      --btn-primary-bg: #18181b;
+      --btn-primary-fg: #ffffff;
+      --shadow-sm: 0 1px 2px rgba(9, 9, 11, 0.04);
+      --shadow: 0 4px 12px rgba(9, 9, 11, 0.06);
+      --shadow-lg: 0 20px 40px rgba(9, 9, 11, 0.14);
+
+      --p0-bg: #fef2f2; --p0-bd: #fecaca; --p0-fg: #b91c1c;
+      --p1-bg: #fff7ed; --p1-bd: #fed7aa; --p1-fg: #c2410c;
+      --p2-bg: #fefce8; --p2-bd: #fde047; --p2-fg: #a16207;
+      --p3-bg: #eff6ff; --p3-bd: #bfdbfe; --p3-fg: #1d4ed8;
+      --ok-bg: #ecfdf5; --ok-bd: #a7f3d0; --ok-fg: #047857;
+      --ov-bg: #f5f3ff; --ov-bd: #ddd6fe; --ov-fg: #6d28d9;
+      --warn-bg: #fffbeb; --warn-bd: #fde68a; --warn-fg: #b45309;
+      --neutral-bg: #f4f4f5; --neutral-bd: #e4e4e7; --neutral-fg: #52525b;
     }
+
+    [data-theme="dark"] {
+      --bg: #09090b;
+      --surface: #111113;
+      --surface-2: #18181b;
+      --surface-hover: #1f1f23;
+      --header-bg: rgba(9, 9, 11, 0.9);
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --text: #fafafa;
+      --text-2: #d4d4d8;
+      --muted: #a1a1aa;
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --btn-primary-bg: #fafafa;
+      --btn-primary-fg: #09090b;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 24px 48px rgba(0, 0, 0, 0.65);
+
+      --p0-bg: rgba(239, 68, 68, 0.14); --p0-bd: rgba(239, 68, 68, 0.38); --p0-fg: #fca5a5;
+      --p1-bg: rgba(249, 115, 22, 0.14); --p1-bd: rgba(249, 115, 22, 0.38); --p1-fg: #fdba74;
+      --p2-bg: rgba(234, 179, 8, 0.14); --p2-bd: rgba(234, 179, 8, 0.38); --p2-fg: #fde047;
+      --p3-bg: rgba(59, 130, 246, 0.14); --p3-bd: rgba(59, 130, 246, 0.38); --p3-fg: #93c5fd;
+      --ok-bg: rgba(16, 185, 129, 0.14); --ok-bd: rgba(16, 185, 129, 0.38); --ok-fg: #6ee7b7;
+      --ov-bg: rgba(168, 85, 247, 0.14); --ov-bd: rgba(168, 85, 247, 0.38); --ov-fg: #d8b4fe;
+      --warn-bg: rgba(245, 158, 11, 0.14); --warn-bd: rgba(245, 158, 11, 0.38); --warn-fg: #fcd34d;
+      --neutral-bg: #18181b; --neutral-bd: #27272a; --neutral-fg: #d4d4d8;
+    }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.18s ease, color 0.18s ease;
     }
+
     header {
       border-bottom: 1px solid var(--border);
-      background: rgba(11, 16, 32, 0.92);
-      backdrop-filter: blur(8px);
+      background: var(--header-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 25;
     }
-    .wrap { max-width: 1280px; margin: 0 auto; padding: 14px 20px; }
+    .wrap { max-width: 1300px; margin: 0 auto; padding: 14px 22px; }
     .header-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
-    .brand h1 { margin: 0; font-size: 18px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 8px;
+      background: var(--btn-primary-bg); color: var(--btn-primary-fg);
+      display: grid; place-items: center; flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+    .brand h1 {
+      margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .brand p { margin: 1px 0 0; font-size: 12px; color: var(--muted); }
+
     .badge {
       display: inline-flex; align-items: center; gap: 4px;
-      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
-      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600;
+      border: 1px solid var(--neutral-bd); background: var(--neutral-bg); color: var(--neutral-fg);
+      white-space: nowrap;
     }
-    .badge.p0 { background: rgba(239,68,68,.16); border-color: rgba(239,68,68,.5); color: #fca5a5; }
-    .badge.p1 { background: rgba(249,115,22,.16); border-color: rgba(249,115,22,.5); color: #fdba74; }
-    .badge.p2 { background: rgba(234,179,8,.16); border-color: rgba(234,179,8,.5); color: #fde047; }
-    .badge.p3 { background: rgba(59,130,246,.16); border-color: rgba(59,130,246,.5); color: #93c5fd; }
-    .badge.ok { background: rgba(16,185,129,.16); border-color: rgba(16,185,129,.5); color: #6ee7b7; }
-    .badge.ov { background: rgba(168,85,247,.18); border-color: rgba(168,85,247,.5); color: #d8b4fe; }
-    .badge.warn { background: rgba(245,158,11,.18); border-color: rgba(245,158,11,.5); color: #fcd34d; }
+    .badge.p0 { background: var(--p0-bg); border-color: var(--p0-bd); color: var(--p0-fg); }
+    .badge.p1 { background: var(--p1-bg); border-color: var(--p1-bd); color: var(--p1-fg); }
+    .badge.p2 { background: var(--p2-bg); border-color: var(--p2-bd); color: var(--p2-fg); }
+    .badge.p3 { background: var(--p3-bg); border-color: var(--p3-bd); color: var(--p3-fg); }
+    .badge.ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-fg); }
+    .badge.ov { background: var(--ov-bg); border-color: var(--ov-bd); color: var(--ov-fg); }
+    .badge.warn { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn-fg); }
 
     .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     button, .btn {
       cursor: pointer; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--surface-2); color: var(--text); padding: 7px 12px;
-      font-size: 13px; font-weight: 500; transition: 0.15s;
+      background: var(--surface); color: var(--text); padding: 7px 12px;
+      font-size: 12.5px; font-weight: 500; transition: all 0.14s ease;
+      display: inline-flex; align-items: center; gap: 6px;
+      box-shadow: var(--shadow-sm);
     }
-    button:hover, .btn:hover { border-color: var(--accent); }
-    button.primary { background: linear-gradient(135deg, #0284c7, #4f46e5); border-color: transparent; color: #fff; }
-    button.primary:hover { filter: brightness(1.1); }
+    button:hover, .btn:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.primary {
+      background: var(--btn-primary-bg); border-color: transparent; color: var(--btn-primary-fg);
+      font-weight: 600; box-shadow: var(--shadow-sm);
+    }
+    button.primary:hover { opacity: 0.9; background: var(--btn-primary-bg); border-color: transparent; }
+
+    .theme-btn {
+      padding: 6px 11px; border-radius: 8px; background: var(--surface-2);
+      border: 1px solid var(--border); color: var(--text-2); font-size: 12px; font-weight: 500;
+    }
+    .theme-btn:hover { border-color: var(--border-strong); color: var(--text); }
 
     .toast {
-      margin: 10px 0 0; padding: 9px 12px; border-radius: 8px; font-size: 13px;
-      border: 1px solid rgba(56,189,248,.4); background: rgba(56,189,248,.12);
+      margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 500;
+      border: 1px solid var(--p3-bd); background: var(--p3-bg); color: var(--p3-fg);
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      box-shadow: var(--shadow-sm);
     }
-    .toast.err { border-color: rgba(239,68,68,.5); background: rgba(239,68,68,.14); color: #fca5a5; }
-    .toast.ok { border-color: rgba(16,185,129,.5); background: rgba(16,185,129,.14); color: #6ee7b7; }
+    .toast.err { border-color: var(--p0-bd); background: var(--p0-bg); color: var(--p0-fg); }
+    .toast.ok { border-color: var(--ok-bd); background: var(--ok-bg); color: var(--ok-fg); }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
-    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
-    .kpi .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-    .kpi .val { font-size: 22px; font-weight: 700; margin-top: 2px; }
-    .kpi .sub { font-size: 11px; color: var(--muted); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin: 6px 0 16px; }
+    @media (max-width: 1050px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 600px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 13px 15px; box-shadow: var(--shadow-sm); cursor: pointer;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .kpi:hover { border-color: var(--border-strong); box-shadow: var(--shadow); }
+    .kpi .lbl { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .kpi .val { font-size: 22px; font-weight: 700; margin-top: 3px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .kpi .sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
-    .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 16px; overflow-x: auto; }
+    .tabs {
+      display: flex; gap: 2px; border-bottom: 1px solid var(--border);
+      margin-bottom: 16px; max-width: 100%; overflow-x: auto;
+    }
     .tab {
-      background: transparent; border: none; border-bottom: 2px solid transparent;
-      border-radius: 0; padding: 10px 14px; color: var(--muted); font-weight: 600; font-size: 13px;
+      background: transparent; border: none; border-bottom: 2px solid transparent; box-shadow: none;
+      border-radius: 0; padding: 9px 14px; color: var(--muted); font-weight: 500; font-size: 13px;
+      white-space: nowrap;
     }
-    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab:hover { background: transparent; color: var(--text); border: none; border-bottom: 2px solid var(--border-strong); }
+    .tab.active {
+      background: transparent; color: var(--text); font-weight: 600; border-bottom: 2px solid var(--text); box-shadow: none;
+    }
 
-    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
-    .grid-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; }
-    @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
+      padding: 18px; margin-bottom: 16px; box-shadow: var(--shadow-sm);
+    }
+    .panel-title {
+      margin: 0 0 12px; font-size: 15px; font-weight: 700; letter-spacing: -0.01em;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 16px; }
+    @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
 
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+    label { display: block; font-size: 12px; color: var(--text-2); margin-bottom: 5px; font-weight: 600; }
     input, select, textarea {
-      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 8px 10px; font-size: 13px; font-family: inherit;
+      width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 9px; padding: 8px 11px; font-size: 13px; font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    textarea { min-height: 92px; resize: vertical; }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    textarea { min-height: 98px; resize: vertical; }
     .form-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px; }
 
-    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
-    .chip { font-size: 11px; padding: 4px 9px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--accent); cursor: pointer; }
-    .chip:hover { border-color: var(--accent); }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 14px; }
+    .chip {
+      font-size: 11.5px; font-weight: 500; padding: 4px 9px; border-radius: 6px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text-2);
+      cursor: pointer; transition: all 0.14s;
+    }
+    .chip:hover { border-color: var(--border-strong); color: var(--text); background: var(--surface-hover); }
 
     .score-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0; }
     @media (max-width: 720px) { .score-grid { grid-template-columns: repeat(2, 1fr); } }
-    .score-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; }
-    .score-box .k { font-size: 11px; color: var(--muted); }
-    .score-box .v { font-size: 16px; font-weight: 700; margin-top: 2px; }
+    .score-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 6px; text-align: center;
+    }
+    .score-box .k { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); }
+    .score-box .v { font-size: 17px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .score-box.pos { border-color: var(--p3-bd); background: var(--p3-bg); color: var(--p3-fg); }
+    .score-box.neg { border-color: var(--ok-bd); background: var(--ok-bg); color: var(--ok-fg); }
 
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
-    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; background: var(--surface-2); position: sticky; top: 0; }
-    tr:hover td { background: rgba(56, 189, 248, 0.05); cursor: pointer; }
-    .table-wrap { max-height: 540px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
+    th, td { text-align: left; padding: 10px 11px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th {
+      color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.04em; background: var(--surface-2); position: sticky; top: 0; z-index: 2;
+    }
+    tr:hover td { background: var(--surface-hover); cursor: pointer; }
+    .table-wrap { max-height: 540px; overflow: auto; border: 1px solid var(--border); border-radius: 11px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 
     .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 12.5px; }
-    .bar-lbl { width: 155px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .bar-track { flex: 1; height: 9px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
-    .bar-num { width: 32px; text-align: right; font-weight: 600; color: var(--muted); }
+    .bar-lbl { width: 155px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); font-weight: 500; }
+    .bar-track { flex: 1; height: 9px; background: var(--surface-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; background: var(--text-2); border-radius: 999px; }
+    .bar-num { width: 32px; text-align: right; font-weight: 700; color: var(--text-2); font-variant-numeric: tabular-nums; }
 
     .cluster-card {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; cursor: pointer;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 11px;
+      padding: 12px; cursor: pointer; transition: border-color 0.15s, transform 0.12s;
     }
-    .cluster-card:hover { border-color: var(--accent); }
+    .cluster-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+    .callout {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px; font-size: 12.5px;
+      border: 1px solid var(--border); background: var(--surface-2);
+    }
+    .callout.warn { background: var(--warn-bg); border-color: var(--warn-bd); color: var(--warn-fg); }
+    .callout.ok { background: var(--ok-bg); border-color: var(--ok-bd); color: var(--ok-fg); }
 
     pre {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
-      padding: 12px; font-size: 12px; overflow: auto; max-height: 360px; white-space: pre-wrap;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 13px; font-size: 12px; overflow: auto; max-height: 390px; white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--text-2);
     }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.68); display: none;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px); display: none;
       align-items: center; justify-content: center; z-index: 50; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
-      max-width: 660px; width: 100%; padding: 18px; max-height: 90vh; overflow: auto;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      max-width: 680px; width: 100%; padding: 20px; max-height: 92vh; overflow: auto;
+      box-shadow: var(--shadow-lg);
+    }
+    .live-preview-bar {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+      padding: 9px 12px; border-radius: 10px; background: var(--accent-soft);
+      border: 1px solid var(--p3-bd); margin-bottom: 12px; font-size: 12.5px;
     }
     .muted { color: var(--muted); }
     .hidden { display: none !important; }
@@ -146,19 +284,29 @@
   <header>
     <div class="wrap header-row">
       <div class="brand">
-        <h1>
-          Student Issue Triage Copilot
-          <span class="badge ok" id="modeBadge">Hybrid Engine Ready</span>
-          <span class="badge p3 hidden" id="llmBadge">Live AI Ready</span>
-          <span class="badge ov hidden" id="overridesBadge">0 HITL Overrides</span>
-        </h1>
-        <p>Deterministic policy &amp; scoring engine + semantic triage · Deduplication · Persistent HITL overrides</p>
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>
+            Student Issue Triage Copilot
+            <span class="badge ok" id="modeBadge">Hybrid Engine Ready</span>
+            <span class="badge p3 hidden" id="llmBadge">Live AI Ready</span>
+            <span class="badge ov hidden" id="overridesBadge">0 HITL Overrides</span>
+          </h1>
+          <p>Semantic extraction + deterministic policy scoring · Duplicate Reach clustering · Persistent HITL overrides</p>
+        </div>
       </div>
       <div class="actions">
-        <label class="btn" style="margin:0; cursor:pointer;">
+        <button class="theme-btn" id="themeToggleBtn" title="Switch Light / Dark Theme">Dark Mode</button>
+        <label class="btn" style="margin:0;">
           Upload CSV <input type="file" id="csvUpload" accept=".csv" style="display:none;" />
         </label>
-        <button id="exportBtn">Export Triaged CSV</button>
+        <button id="exportBtn">Export CSV</button>
         <button id="resetBtn">Reset Base 60</button>
       </div>
     </div>
@@ -168,24 +316,25 @@
     <div id="statusToast" class="toast hidden"></div>
     <div class="kpi-grid" id="kpiGrid"></div>
 
-    <div class="tabs">
-      <button class="tab active" data-tab="triage">1. Live Triage &amp; New Input</button>
-      <button class="tab" data-tab="queue">2. All Issues &amp; HITL Edit</button>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="triage">1. Live Triage</button>
+      <button class="tab" data-tab="queue">2. All Issues &amp; HITL</button>
       <button class="tab" data-tab="dashboard">3. Dashboard &amp; P0 Queue</button>
-      <button class="tab" data-tab="review">4. Uncertain / Policy Flags</button>
-      <button class="tab" data-tab="eval">5. Prompt, Eval &amp; Policy Notes</button>
+      <button class="tab" data-tab="review">4. Flagged &amp; Audit</button>
+      <button class="tab" data-tab="eval">5. Self-Check &amp; Prompt</button>
     </div>
 
     <!-- TAB 1: LIVE TRIAGE -->
     <section id="tab-triage">
       <div class="grid-2">
         <div class="panel">
-          <h3 style="margin-top:0;">Triage a New Issue (Live Demo Input)</h3>
+          <h3 class="panel-title">Triage a New Issue <span class="badge">Live Demo Input</span></h3>
           <div class="chips">
-            <span class="chip" data-preset="1">Try: CR-2 Boundary (65 slides, 35m video)</span>
-            <span class="chip" data-preset="2">Try: NI-2 Trap (Get Help passes)</span>
-            <span class="chip" data-preset="3">Try: Duplicate (Matrix Rotation error)</span>
-            <span class="chip" data-preset="4">Try: Unseen AQ-4 (Wrong quiz timer)</span>
+            <span class="chip" data-preset="1">CR-2 Gate (65 slides, 35m video)</span>
+            <span class="chip" data-preset="2">NI-2 Trap (Get Help passes)</span>
+            <span class="chip" data-preset="3">Duplicate (Matrix Rotation)</span>
+            <span class="chip" data-preset="4">AQ-4 Owner (Wrong quiz timer)</span>
+            <span class="chip" data-preset="5">RA-2 Audio (No sound first 5m)</span>
           </div>
           <div class="form-row">
             <div><label>Course</label><input id="inCourse" value="DSA" /></div>
@@ -211,9 +360,9 @@
               </select>
             </div>
           </div>
-          <div style="margin-bottom:10px;">
-            <label>Issue Text (paste live issue here)</label>
-            <textarea id="inText" placeholder="Describe the student/instructor issue..."></textarea>
+          <div style="margin-bottom:12px;">
+            <label>Issue Text</label>
+            <textarea id="inText" placeholder="Paste any student, instructor, or program-ops ticket here..."></textarea>
           </div>
           <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
             <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
@@ -221,8 +370,8 @@
                 <input type="checkbox" id="addToQueueChk" checked style="width:auto;" /> Add to queue &amp; re-cluster
               </label>
               <div style="display:flex; align-items:center; gap:6px;">
-                <span style="font-size:12px; color:var(--muted);">Extractor:</span>
-                <select id="inProvider" style="width:auto; padding:5px 8px; font-size:12px;">
+                <span style="font-size:12px; color:var(--muted); font-weight:600;">Extractor:</span>
+                <select id="inProvider" style="width:auto; padding:6px 9px; font-size:12px;">
                   <option value="auto">Auto (Live AI + Guardrails)</option>
                   <option value="gemini">Gemini Live AI</option>
                   <option value="openrouter">OpenRouter Live AI</option>
@@ -235,8 +384,8 @@
         </div>
 
         <div class="panel" id="liveResultPanel">
-          <h3 style="margin-top:0;">Triage Output &amp; Policy Breakdown</h3>
-          <p class="muted">Submit an issue on the left (or click a preset) to inspect classification, duplicate clustering, 5-check breakdown, policy reason, and SLA deadline.</p>
+          <h3 class="panel-title">Policy Decision &amp; 5-Check Breakdown</h3>
+          <p class="muted" style="font-size:13px;">Submit an issue on the left (or click one of the boundary presets above) to inspect taxonomy routing, duplicate cluster Reach, exact 5-check scores, SLA deadline, and guardrail flags.</p>
         </div>
       </div>
     </section>
@@ -244,7 +393,7 @@
     <!-- TAB 2: ALL ISSUES TABLE -->
     <section id="tab-queue" class="hidden">
       <div class="panel">
-        <div class="form-row" style="grid-template-columns: 2fr 1fr 1fr 1fr auto; margin-bottom:12px; align-items:end;">
+        <div class="form-row" style="grid-template-columns: 2fr 1fr 1fr 1fr auto; margin-bottom:10px; align-items:end;">
           <div><label>Search text / ID / cluster / summary</label><input id="fltSearch" placeholder="Search issues, Matrix Rotation, CLU-05, ISS-021..." /></div>
           <div><label>Queue</label><select id="fltQueue"><option value="">All Queues</option><option>Resolution</option><option>Initiatives</option><option>Route out</option><option>Close</option></select></div>
           <div><label>Priority</label><select id="fltPrio"><option value="">All Priorities</option><option>P0</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option><option>-</option></select></div>
@@ -253,7 +402,10 @@
             <input type="checkbox" id="fltFlagged" style="width:auto;" /> Flagged / HITL only
           </label>
         </div>
-        <p class="muted" style="margin:0 0 8px; font-size:12px;">Click any row to open <strong>Human-in-the-Loop Override</strong> and adjust classification or 5-check points (persisted on server).</p>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; font-size:12px;" class="muted">
+          <span>Click any row to open <strong>Human-in-the-Loop Override</strong> and adjust classification or 5-check points (persisted on server).</span>
+          <span id="tableCountBadge" class="badge">60 issues</span>
+        </div>
         <div class="table-wrap">
           <table>
             <thead>
@@ -270,18 +422,18 @@
     <!-- TAB 3: DASHBOARD & P0 QUEUE -->
     <section id="tab-dashboard" class="hidden">
       <div class="grid-2">
-        <div class="panel"><h3 style="margin-top:0;">Counts by Queue &amp; Priority</h3><div id="dashQueueBars"></div><hr style="border-color:var(--border); margin:14px 0;"><div id="dashPrioBars"></div></div>
-        <div class="panel"><h3 style="margin-top:0;">Counts by Category &amp; Owner Team</h3><div id="dashCatBars"></div><hr style="border-color:var(--border); margin:14px 0;"><div id="dashOwnerBars"></div></div>
+        <div class="panel"><h3 class="panel-title">Counts by Queue &amp; Priority</h3><div id="dashQueueBars"></div><hr style="border:none; border-top:1px solid var(--border); margin:14px 0;"><div id="dashPrioBars"></div></div>
+        <div class="panel"><h3 class="panel-title">Counts by Category &amp; Owner Team</h3><div id="dashCatBars"></div><hr style="border:none; border-top:1px solid var(--border); margin:14px 0;"><div id="dashOwnerBars"></div></div>
       </div>
       <div class="panel">
-        <h3 style="margin-top:0;">Duplicate Clusters (Click a cluster to inspect in Queue)</h3>
+        <h3 class="panel-title">Duplicate Clusters <span class="muted" style="font-size:12px; font-weight:500;">Click any cluster card to filter in Queue</span></h3>
         <div id="clusterCards" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:10px;"></div>
       </div>
       <div class="panel">
-        <h3 style="margin-top:0;">Ordered P0 Queue (Sorted Descending by Score per Policy §3)</h3>
-        <div class="table-wrap" style="max-height:360px;">
+        <h3 class="panel-title">Ordered P0 Queue <span class="muted" style="font-size:12px; font-weight:500;">Sorted descending by 5-check score per Policy §3</span></h3>
+        <div class="table-wrap" style="max-height:380px;">
           <table>
-            <thead><tr><th>Rank</th><th>ID</th><th>Score</th><th>Override?</th><th>Sub-cat</th><th>Owner Team</th><th>Summary</th></tr></thead>
+            <thead><tr><th>Rank</th><th>ID</th><th>Score</th><th>Trigger</th><th>Sub-cat</th><th>Owner Team</th><th>Summary</th></tr></thead>
             <tbody id="p0Tbody"></tbody>
           </table>
         </div>
@@ -291,8 +443,8 @@
     <!-- TAB 4: UNCERTAIN / FLAGGED -->
     <section id="tab-review" class="hidden">
       <div class="panel">
-        <h3 style="margin-top:0;">Flagged Boundary, Dual-Intent &amp; Corrected Issues</h3>
-        <p class="muted">Issues where confidence &lt; 0.90, an AND-gate/guardrail fired, secondary routing applies, or a human override was recorded. Click any row to override.</p>
+        <h3 class="panel-title">Flagged Boundary, Dual-Intent &amp; Corrected Issues</h3>
+        <p class="muted" style="margin-top:0; font-size:13px;">Issues where confidence &lt; 0.90, an AND-gate/guardrail fired, secondary routing applies, or a human override was recorded. Click any row to review.</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>ID</th><th>Sub-cat</th><th>Conf</th><th>Raw Text</th><th>Review / Policy Flag</th></tr></thead>
@@ -306,25 +458,28 @@
     <section id="tab-eval" class="hidden">
       <div class="grid-2">
         <div class="panel">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-            <h3 style="margin:0;">Self-Check Gold Eval &amp; Policy Observations</h3>
+          <div class="panel-title">
+            <span>Self-Check Eval &amp; Policy Observations</span>
             <button class="primary" id="runEvalBtn">Run Live Self-Check Suite</button>
           </div>
-          <p id="evalBadges">
+          <p id="evalBadges" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:0;">
             <span class="badge ok">25 / 25 Gold Boundary Cases (100%)</span>
             <span class="badge ok">8 / 8 Unseen Synthetic Cases (100%)</span>
             <span class="badge ok">Cluster &amp; Guardrail Invariants Pass</span>
           </p>
-          <div id="liveEvalResults" class="hidden" style="margin-bottom:12px;"></div>
-          <ul style="font-size:13px; padding-left:18px;">
-            <li><strong>Architecture Choice:</strong> Separate semantic extraction (<code>sub_category</code>, boundary facts, 5 impact signals, <code>cluster_key</code>) from deterministic policy code (boundary guardrails, owner exceptions, Reach clustering, arithmetic, P0 overrides).</li>
-            <li><strong>Policy Critique #1 (Override Asymmetry):</strong> <code>ID-3</code> (HTTP 502 breaking lab runs, <code>ISS-034</code>) gets <strong>P1 (1 week)</strong> because <code>ID-*</code> lacks an override, while <code>RA-2</code> audio sync with a working transcript (<code>ISS-042</code>, raw score 0) gets <strong>P0 (2 days)</strong>.</li>
-            <li><strong>Policy Critique #2 (CR-2 Strict AND-gate):</strong> <code>ISS-021</code> has 70 slides without video duration; deterministic guardrails enforce <code>video &gt; 40m AND slides &gt; 60</code>, routing it to <code>CR-3</code> (Initiatives) and flagging missing metadata.</li>
-            <li><strong>Policy Critique #3 (Dual-intent):</strong> <code>ISS-029</code> combines a platform bug (<code>AD-1</code>) and a re-attempt request (<code>RO-4</code>); Release 1 routes primary to <code>AD-1</code> and flags secondary handoff to Assessments Team.</li>
+          <div id="liveEvalResults" class="hidden" style="margin-bottom:14px;"></div>
+          <ul style="font-size:13px; padding-left:18px; color:var(--text-2); line-height:1.6;">
+            <li><strong>Hybrid Separation:</strong> AI extracts semantic signals, boundary measurements, and cluster anchors; deterministic Python/JS calculates queues, exception owners, duplicate Reach, 5-check scores, and the 11-subcategory P0 override.</li>
+            <li><strong>Policy Flaw #1 (Override Asymmetry):</strong> <code>ID-3</code> (HTTP 502 breaking lab runs, <code>ISS-034</code>) gets <strong>P1 (1 week)</strong> while <code>RA-2</code> audio sync with a working transcript (<code>ISS-042</code>, score 0) gets <strong>P0 (2 days)</strong>.</li>
+            <li><strong>Policy Flaw #2 (CR-2 Strict AND-gate):</strong> <code>ISS-021</code> has 70 slides without video length; guardrails enforce <code>video &gt; 40m AND slides &gt; 60</code>, routing to <code>CR-3</code> and flagging missing metadata.</li>
+            <li><strong>Policy Flaw #3 (Dual-intent):</strong> <code>ISS-029</code> combines a portal bug (<code>AD-1</code>) and re-attempt ask (<code>RO-4</code>); routed by root cause with secondary handoff flagged.</li>
           </ul>
         </div>
         <div class="panel">
-          <h3 style="margin-top:0;">Production System Prompt</h3>
+          <div class="panel-title">
+            <span>Production System Prompt</span>
+            <button id="copyPromptBtn">Copy Prompt</button>
+          </div>
           <pre id="promptPreview"></pre>
         </div>
       </div>
@@ -334,27 +489,28 @@
   <!-- HITL OVERRIDE MODAL -->
   <div class="modal-backdrop" id="editModal">
     <div class="modal">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="margin:0;" id="modalTitle">Edit / Override Issue</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; font-size:16px;" id="modalTitle">Edit / Override Issue</h3>
         <button id="closeModalBtn">Close</button>
       </div>
-      <p id="modalRawText" class="muted" style="font-size:12.5px; background:var(--bg); padding:10px; border-radius:8px; border:1px solid var(--border);"></p>
-      <div id="modalPriorityReason" style="font-size:12px; color:var(--accent); margin-bottom:10px;"></div>
+      <p id="modalRawText" class="muted" style="font-size:12.5px; background:var(--surface-2); padding:10px 12px; border-radius:9px; border:1px solid var(--border); margin-top:0;"></p>
+      <div class="live-preview-bar" id="modalLivePreview"></div>
       <div class="form-row">
         <div><label>Sub-Category</label><select id="edSubCat"></select></div>
         <div><label>Learning Impact</label><select id="edImpact"><option>Blocks</option><option>Major</option><option>Minor</option><option>None</option></select></div>
       </div>
-      <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:8px; margin:10px 0; font-size:13px;">
-        <label><input type="checkbox" id="edOutcomes" style="width:auto;" /> Student Outcomes (+3)</label>
-        <label><input type="checkbox" id="edLiveClass" style="width:auto;" /> Live Class Disrupted (+2)</label>
-        <label><input type="checkbox" id="edClassWide" style="width:auto;" /> Class-wide Reach (+2)</label>
-        <label><input type="checkbox" id="edWorkaround" style="width:auto;" /> Workaround Exists (-1)</label>
-        <label><input type="checkbox" id="edIdeFeature" style="width:auto;" /> IDE Feature (CR-3 -&gt; IDE Team)</label>
+      <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:8px; margin:10px 0 12px; font-size:13px;">
+        <label style="display:flex; align-items:center; gap:7px; margin:0; cursor:pointer;"><input type="checkbox" id="edOutcomes" style="width:auto;" /> Student Outcomes (+3)</label>
+        <label style="display:flex; align-items:center; gap:7px; margin:0; cursor:pointer;"><input type="checkbox" id="edLiveClass" style="width:auto;" /> Live Class Disrupted (+2)</label>
+        <label style="display:flex; align-items:center; gap:7px; margin:0; cursor:pointer;"><input type="checkbox" id="edClassWide" style="width:auto;" /> Class-wide Reach (+2)</label>
+        <label style="display:flex; align-items:center; gap:7px; margin:0; cursor:pointer;"><input type="checkbox" id="edWorkaround" style="width:auto;" /> Workaround Exists (-1)</label>
+        <label style="display:flex; align-items:center; gap:7px; margin:0; cursor:pointer;"><input type="checkbox" id="edIdeFeature" style="width:auto;" /> IDE Feature (CR-3 -&gt; IDE Team)</label>
       </div>
       <div style="margin-bottom:10px;"><label>One-Line Summary</label><input id="edSummary" /></div>
       <div style="margin-bottom:10px;"><label>Suggested Reply (NI-1 / NI-2)</label><input id="edReply" placeholder="Optional explanation or answer..." /></div>
-      <div style="margin-bottom:12px;"><label>Reviewer Note (Audit Trail)</label><input id="edNote" placeholder="Reason for override..." /></div>
+      <div style="margin-bottom:14px;"><label>Reviewer Note (Audit Trail)</label><input id="edNote" placeholder="Reason for override..." /></div>
       <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button id="cancelModalBtn">Cancel</button>
         <button class="primary" id="saveOverrideBtn">Apply &amp; Save Correction</button>
       </div>
     </div>
@@ -364,6 +520,7 @@
   <script src="engine.js"></script>
   <script>
     const STORAGE_KEY = "triage_copilot_issues_v2";
+    const THEME_KEY = "triage_theme_v1";
     let backendAvailable = false;
     let issues = [];
     let summary = {};
@@ -374,8 +531,21 @@
       1: { course: "Python Programming", university: "University G", channel: "Instructor ticket", role: "instructor", text: "Session 10 deck has 65 slides and a 35-minute video, feels heavy for one slot." },
       2: { course: "DSA", university: "University G", channel: "In-app feedback", role: "student", text: "Test case 4 fails on my Binary Search code, I think the test case is wrong. Get Help solution passes though." },
       3: { course: "DSA", university: "University H", channel: "IDE report", role: "student", text: "Getting 'Network error' when submitting 'Matrix Rotation'. Other questions submit fine on campus Wi-Fi." },
-      4: { course: "SQL & Databases", university: "University H", channel: "Program ops ticket", role: "program ops", text: "SQL Quiz 4 has 10 questions instead of 20 and timer set to 15 mins instead of 45 mins for today's class." }
+      4: { course: "SQL & Databases", university: "University H", channel: "Program ops ticket", role: "program ops", text: "SQL Quiz 4 has 10 questions instead of 20 and timer set to 15 mins instead of 45 mins for today's class." },
+      5: { course: "SQL & Databases", university: "University A", channel: "In-app feedback", role: "student", text: "The SQL video in Session 8 has no sound for the first 5 minutes." }
     };
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) btn.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+    }
+
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(cur === "dark" ? "light" : "dark");
+    });
 
     function escHtml(v) {
       return String(v ?? "")
@@ -389,7 +559,7 @@
     function showToast(msg, kind = "ok") {
       const el = document.getElementById("statusToast");
       el.className = `toast ${kind}`;
-      el.innerHTML = `<span>${escHtml(msg)}</span><button style="padding:2px 8px;font-size:11px;" onclick="this.parentElement.classList.add('hidden')">Dismiss</button>`;
+      el.innerHTML = `<span>${escHtml(msg)}</span><button style="padding:3px 9px;font-size:11px;" onclick="this.parentElement.classList.add('hidden')">Dismiss</button>`;
       el.classList.remove("hidden");
     }
 
@@ -409,7 +579,18 @@
       });
     }
 
+    window.jumpFilter = (opts) => {
+      document.getElementById("fltSearch").value = opts.search || "";
+      document.getElementById("fltQueue").value = opts.queue || "";
+      document.getElementById("fltPrio").value = opts.prio || "";
+      document.getElementById("fltOwner").value = opts.owner || "";
+      document.getElementById("fltFlagged").checked = Boolean(opts.flagged);
+      renderTable();
+      switchTab(opts.tab || "queue");
+    };
+
     async function init() {
+      applyTheme(document.documentElement.getAttribute("data-theme") || "light");
       const subSel = document.getElementById("edSubCat");
       Object.entries(TriageEngine.TAXONOMY).forEach(([k, v]) => {
         const opt = document.createElement("option");
@@ -452,6 +633,23 @@
         document.getElementById("modeBadge").textContent = "Standalone Hybrid Engine";
       }
       renderAll();
+      const params = new URLSearchParams(window.location.search);
+      const qTab = params.get("tab");
+      if (qTab && ["triage","queue","dashboard","review","eval"].includes(qTab)) {
+        switchTab(qTab);
+      }
+      const qShow = params.get("show");
+      if (qShow) {
+        const found = issues.find(x => x.issue_id === qShow);
+        if (found) {
+          document.getElementById("inCourse").value = found.course || "DSA";
+          document.getElementById("inUni").value = found.university || "University A";
+          document.getElementById("inChannel").value = found.channel || "In-app feedback";
+          document.getElementById("inRole").value = found.reporter_role || "student";
+          document.getElementById("inText").value = found.raw_text || "";
+          renderLiveResult(found);
+        }
+      }
     }
 
     function persistLocal() {
@@ -483,12 +681,12 @@
       const cluCount = Object.keys(summary.duplicate_clusters || {}).length;
       const revCount = (summary.flagged_for_review || []).length;
       document.getElementById("kpiGrid").innerHTML = `
-        <div class="kpi"><div class="lbl">Total Issues</div><div class="val">${summary.total_issues || 0}</div><div class="sub">Across 5 intake channels</div></div>
-        <div class="kpi"><div class="lbl">Resolution Queue</div><div class="val">${q["Resolution"] || 0}</div><div class="sub">${p0Count} P0s (2-day SLA)</div></div>
-        <div class="kpi"><div class="lbl">Initiatives</div><div class="val">${q["Initiatives"] || 0}</div><div class="sub">Monthly planning</div></div>
-        <div class="kpi"><div class="lbl">Route Out / Close</div><div class="val">${(q["Route out"] || 0) + (q["Close"] || 0)}</div><div class="sub">${q["Route out"] || 0} Route · ${q["Close"] || 0} Close</div></div>
-        <div class="kpi"><div class="lbl">Dup Clusters</div><div class="val">${cluCount}</div><div class="sub">Auto-boosts Reach check</div></div>
-        <div class="kpi"><div class="lbl">Flagged / Edited</div><div class="val">${revCount}</div><div class="sub">Boundary &amp; HITL audit</div></div>
+        <div class="kpi" style="--kpi-accent:#2563eb" onclick="jumpFilter({tab:'queue'})"><div class="lbl">Total Issues</div><div class="val">${summary.total_issues || 0}</div><div class="sub">Across 5 intake channels</div></div>
+        <div class="kpi" style="--kpi-accent:#ef4444" onclick="jumpFilter({tab:'queue',queue:'Resolution',prio:'P0'})"><div class="lbl">Resolution Queue</div><div class="val">${q["Resolution"] || 0}</div><div class="sub">${p0Count} P0s (2-day SLA)</div></div>
+        <div class="kpi" style="--kpi-accent:#6366f1" onclick="jumpFilter({tab:'queue',queue:'Initiatives'})"><div class="lbl">Initiatives</div><div class="val">${q["Initiatives"] || 0}</div><div class="sub">Monthly planning</div></div>
+        <div class="kpi" style="--kpi-accent:#10b981" onclick="jumpFilter({tab:'queue',queue:'Route out'})"><div class="lbl">Route Out / Close</div><div class="val">${(q["Route out"] || 0) + (q["Close"] || 0)}</div><div class="sub">${q["Route out"] || 0} Route · ${q["Close"] || 0} Close</div></div>
+        <div class="kpi" style="--kpi-accent:#0ea5e9" onclick="switchTab('dashboard')"><div class="lbl">Dup Clusters</div><div class="val">${cluCount}</div><div class="sub">Auto-boosts Reach check</div></div>
+        <div class="kpi" style="--kpi-accent:#f59e0b" onclick="switchTab('review')"><div class="lbl">Flagged / Edited</div><div class="val">${revCount}</div><div class="sub">Boundary &amp; HITL audit</div></div>
       `;
     }
 
@@ -505,7 +703,6 @@
       const fq = document.getElementById("fltQueue").value;
       const fp = document.getElementById("fltPrio").value;
       const fo = document.getElementById("fltOwner").value;
-
       const fFlag = document.getElementById("fltFlagged").checked;
 
       const filtered = issues.filter(r => {
@@ -517,12 +714,14 @@
         return true;
       });
 
+      document.getElementById("tableCountBadge").textContent = `${filtered.length} of ${issues.length} issues`;
+
       document.getElementById("issuesTbody").innerHTML = filtered.map(r => {
         const pts = r.queue === "Resolution"
-          ? `<span title="${escHtml(r.priority_reason)}"><strong>${r.total_score}</strong> <span class="muted">[${r.pts_learning_impact},${r.pts_student_outcomes},${r.pts_live_class},${r.pts_reach},${r.pts_workaround}]</span></span>`
+          ? `<span title="${escHtml(r.priority_reason)}"><strong>${r.total_score}</strong> <span class="muted mono">[${r.pts_learning_impact},${r.pts_student_outcomes},${r.pts_live_class},${r.pts_reach},${r.pts_workaround}]</span></span>`
           : `<span class="muted">-</span>`;
         const ov = r.override_applied === "Yes" ? ` <span class="badge ov">OVR</span>` : "";
-        const clu = r.cluster_id !== "-" ? `<span class="badge">${escHtml(r.cluster_id)} (${r.cluster_size})</span>` : "-";
+        const clu = r.cluster_id !== "-" ? `<span class="badge">${escHtml(r.cluster_id)} (${r.cluster_size})</span>` : `<span class="muted">-</span>`;
         const isEdited = String(r.review_flag || "").startsWith("Human-corrected");
         const flag = isEdited ? ` <span class="badge ok">HITL</span>` : (r.review_flag ? ` <span class="badge warn">Flag</span>` : "");
         return `<tr onclick="openEdit('${escHtml(r.issue_id)}')">
@@ -550,13 +749,7 @@
     }
 
     window.filterByCluster = (cid) => {
-      document.getElementById("fltSearch").value = cid;
-      document.getElementById("fltQueue").value = "";
-      document.getElementById("fltPrio").value = "";
-      document.getElementById("fltOwner").value = "";
-      document.getElementById("fltFlagged").checked = false;
-      renderTable();
-      switchTab("queue");
+      jumpFilter({ tab: "queue", search: cid });
     };
 
     function renderDashboard() {
@@ -570,18 +763,18 @@
       document.getElementById("clusterCards").innerHTML = clusters.map(([cid, ids]) => {
         const sample = issues.find(x => x.issue_id === ids[0]);
         return `<div class="cluster-card" onclick="filterByCluster('${escHtml(cid)}')">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
             <strong>${escHtml(cid)} · ${escHtml(sample?.sub_category)}</strong>
             <span class="badge ok">${ids.length} reports · Reach +${sample?.pts_reach ?? "-"}</span>
           </div>
-          <div class="muted" style="font-size:12px; margin:4px 0;">${escHtml(sample?.cluster_universities)}</div>
-          <div style="font-size:12px;">${escHtml(ids.join(", "))}</div>
+          <div class="muted" style="font-size:12px; margin:5px 0;">${escHtml(sample?.cluster_universities)}</div>
+          <div class="mono" style="font-size:11.5px; color:var(--text-2);">${escHtml(ids.join(", "))}</div>
         </div>`;
       }).join("");
 
       document.getElementById("p0Tbody").innerHTML = (summary.p0_ordered || []).map((r, i) => `
         <tr onclick="openEdit('${escHtml(r.issue_id)}')">
-          <td>#${i + 1}</td>
+          <td><strong>#${i + 1}</strong></td>
           <td><strong>${escHtml(r.issue_id)}</strong></td>
           <td><strong>${r.total_score}</strong></td>
           <td>${r.override_applied === "Yes" ? '<span class="badge ov">Override</span>' : '<span class="badge p0">Score >= 7</span>'}</td>
@@ -607,37 +800,49 @@
       }).join("");
     }
 
+    function scoreBoxHtml(label, pts, isNegCheck = false) {
+      const n = Number(pts);
+      const cls = isNegCheck ? (n < 0 ? "score-box neg" : "score-box") : (n > 0 ? "score-box pos" : "score-box");
+      const val = isNegCheck ? `${n}` : `+${n}`;
+      return `<div class="${cls}"><div class="k">${label}</div><div class="v">${val}</div></div>`;
+    }
+
     function renderLiveResult(r) {
       const ovBadge = r.override_applied === "Yes" ? `<span class="badge ov">Override Applied -&gt; P0</span>` : `<span class="badge">No Override</span>`;
       const cluInfo = r.cluster_id !== "-" ? `<span class="badge ok">Matched ${escHtml(r.cluster_id)} (${r.cluster_size} reports · ${escHtml(r.cluster_universities)})</span>` : `<span class="badge">Unique Report (Size 1)</span>`;
-      const flagHtml = r.review_flag ? `<div style="margin-top:10px; padding:8px 10px; border-radius:8px; background:rgba(245,158,11,.12); border:1px solid rgba(245,158,11,.4); font-size:12.5px;"><strong>Flag:</strong> ${escHtml(r.review_flag)}</div>` : "";
-      const replyHtml = r.suggested_reply ? `<div style="margin-top:10px; padding:8px 10px; border-radius:8px; background:rgba(16,185,129,.12); border:1px solid rgba(16,185,129,.4); font-size:12.5px;"><strong>Suggested Reply:</strong> ${escHtml(r.suggested_reply)}</div>` : "";
+      const flagHtml = r.review_flag ? `<div class="callout warn"><strong>Flag:</strong> ${escHtml(r.review_flag)}</div>` : "";
+      const replyHtml = r.suggested_reply
+        ? `<div class="callout ok" style="display:flex; justify-content:space-between; align-items:center; gap:10px;"><span><strong>Suggested Reply:</strong> ${escHtml(r.suggested_reply)}</span><button style="padding:4px 9px; font-size:11px;" onclick="navigator.clipboard?.writeText(${JSON.stringify(r.suggested_reply)}); showToast('Copied reply draft.');">Copy</button></div>`
+        : "";
       const scoresHtml = r.queue === "Resolution" ? `
         <div class="score-grid">
-          <div class="score-box"><div class="k">Learning</div><div class="v">+${r.pts_learning_impact}</div></div>
-          <div class="score-box"><div class="k">Outcomes</div><div class="v">+${r.pts_student_outcomes}</div></div>
-          <div class="score-box"><div class="k">Live Class</div><div class="v">+${r.pts_live_class}</div></div>
-          <div class="score-box"><div class="k">Reach</div><div class="v">+${r.pts_reach}</div></div>
-          <div class="score-box"><div class="k">Workaround</div><div class="v">${r.pts_workaround}</div></div>
+          ${scoreBoxHtml("Learning", r.pts_learning_impact)}
+          ${scoreBoxHtml("Outcomes", r.pts_student_outcomes)}
+          ${scoreBoxHtml("Live Class", r.pts_live_class)}
+          ${scoreBoxHtml("Reach", r.pts_reach)}
+          ${scoreBoxHtml("Workaround", r.pts_workaround, true)}
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; margin-bottom:6px;">
           <span><strong>Raw Score:</strong> ${r.total_score}</span>
           <span>${ovBadge}</span>
         </div>
-        <div style="font-size:12px; color:var(--accent);">${escHtml(r.priority_reason)}</div>`
+        <div class="mono" style="font-size:11.5px; color:var(--accent);">${escHtml(r.priority_reason)}</div>`
         : `<p class="muted" style="font-size:12.5px;">${escHtml(r.priority_reason || `No priority score needed for ${r.queue} queue (SLA: ${r.deadline}).`)}</p>`;
 
       const srcBadge = r.extraction_source ? `<span class="badge ${String(r.extraction_source).startsWith('llm:') ? 'ok' : ''}">${escHtml(r.extraction_source)}</span>` : "";
 
       document.getElementById("liveResultPanel").innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <h3 style="margin:0;">${escHtml(r.issue_id)} · ${escHtml(r.sub_category)}</h3>
-          <div>${srcBadge} ${prioBadge(r.priority)} <span class="badge">${escHtml(r.queue)}</span></div>
+        <div class="panel-title">
+          <span>${escHtml(r.issue_id)} · ${escHtml(r.sub_category)}</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">${srcBadge} ${prioBadge(r.priority)} <span class="badge">${escHtml(r.queue)}</span></div>
         </div>
-        <div style="margin-bottom:8px;"><strong>Owner Team:</strong> ${escHtml(r.owner_team)} &nbsp;|&nbsp; ${cluInfo}</div>
-        <div style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px;">
-          <div style="font-size:12px; color:var(--muted);">ONE-LINE SUMMARY</div>
-          <div style="font-weight:600;">${escHtml(r.one_line_summary)}</div>
+        <div style="margin-bottom:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px;">
+          <span><strong>Owner:</strong> ${escHtml(r.owner_team)}</span>
+          ${cluInfo}
+        </div>
+        <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:10px; padding:11px 12px; margin-bottom:10px;">
+          <div style="font-size:10.5px; font-weight:700; letter-spacing:0.05em; color:var(--muted);">ONE-LINE SUMMARY</div>
+          <div style="font-weight:700; margin-top:2px;">${escHtml(r.one_line_summary)}</div>
           <div style="font-size:12px; color:var(--muted); margin-top:6px;">Rationale: ${escHtml(r.rationale)} (conf ${escHtml(r.confidence)})</div>
         </div>
         ${scoresHtml}
@@ -731,10 +936,38 @@
       `;
       const allRows = [...data.gold_results, ...data.synthetic_results];
       outEl.innerHTML = `<div class="table-wrap" style="max-height:240px;"><table><thead><tr><th>Case</th><th>Status</th><th>Actual (Sub, Queue, Owner, Prio, OVR)</th></tr></thead><tbody>` +
-        allRows.map(r => `<tr><td><strong>${escHtml(r.issue_id)}</strong></td><td><span class="badge ${r.pass ? 'ok' : 'p0'}">${r.pass ? 'PASS' : 'FAIL'}</span></td><td>${escHtml(r.actual.join(" | "))}</td></tr>`).join("") +
+        allRows.map(r => `<tr><td><strong>${escHtml(r.issue_id)}</strong></td><td><span class="badge ${r.pass ? 'ok' : 'p0'}">${r.pass ? 'PASS' : 'FAIL'}</span></td><td class="mono">${escHtml(r.actual.join(" | "))}</td></tr>`).join("") +
         `</tbody></table></div>`;
       outEl.classList.remove("hidden");
       showToast(`Live Self-Check: ${data.gold_passed}/${data.gold_total} gold + ${data.synthetic_passed}/${data.synthetic_total} unseen synthetic passed.`);
+    });
+
+    document.getElementById("copyPromptBtn").addEventListener("click", () => {
+      const txt = document.getElementById("promptPreview").textContent || "";
+      navigator.clipboard?.writeText(txt);
+      showToast("Copied system prompt to clipboard.");
+    });
+
+    function updateModalPreview() {
+      const item = issues.find(x => x.issue_id === editingId);
+      if (!item) return;
+      const preview = TriageEngine.applyOverrideToItem(item, {
+        sub_category: document.getElementById("edSubCat").value,
+        learning_impact: document.getElementById("edImpact").value,
+        student_outcomes: document.getElementById("edOutcomes").checked,
+        live_class: document.getElementById("edLiveClass").checked,
+        class_wide_reach: document.getElementById("edClassWide").checked,
+        workaround: document.getElementById("edWorkaround").checked,
+        is_ide_feature: document.getElementById("edIdeFeature").checked,
+      });
+      document.getElementById("modalLivePreview").innerHTML = `
+        <div><strong>Live Preview:</strong> ${prioBadge(preview.priority)} <span class="badge">${escHtml(preview.queue)}</span> · <strong>${escHtml(preview.owner_team)}</strong></div>
+        <div class="mono" style="font-size:11.5px;">${preview.queue === "Resolution" ? `Score ${preview.total_score} · OVR ${preview.override_applied}` : `SLA ${preview.deadline}`}</div>
+      `;
+    }
+
+    ["edSubCat","edImpact","edOutcomes","edLiveClass","edClassWide","edWorkaround","edIdeFeature"].forEach(id => {
+      document.getElementById(id).addEventListener("change", updateModalPreview);
     });
 
     window.openEdit = (id) => {
@@ -743,7 +976,6 @@
       if (!item) return;
       document.getElementById("modalTitle").textContent = `Override ${item.issue_id} (${item.course})`;
       document.getElementById("modalRawText").textContent = item.raw_text;
-      document.getElementById("modalPriorityReason").textContent = item.priority_reason || "";
       document.getElementById("edSubCat").value = item.sub_category;
       const liMap = { "3": "Blocks", "2": "Major", "1": "Minor", "0": "None" };
       document.getElementById("edImpact").value = liMap[String(item.pts_learning_impact)] || "Major";
@@ -755,10 +987,13 @@
       document.getElementById("edSummary").value = item.one_line_summary || "";
       document.getElementById("edReply").value = item.suggested_reply || "";
       document.getElementById("edNote").value = "";
+      updateModalPreview();
       document.getElementById("editModal").classList.add("open");
     };
 
-    document.getElementById("closeModalBtn").addEventListener("click", () => document.getElementById("editModal").classList.remove("open"));
+    const closeModal = () => document.getElementById("editModal").classList.remove("open");
+    document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+    document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
 
     document.getElementById("saveOverrideBtn").addEventListener("click", async () => {
       const req = {
@@ -788,7 +1023,7 @@
         issues = issues.map(i => i.issue_id === editingId ? TriageEngine.applyOverrideToItem(i, req) : i);
         persistLocal();
       }
-      document.getElementById("editModal").classList.remove("open");
+      closeModal();
       renderAll();
       showToast(`Saved persistent HITL override for ${editingId} -> ${req.sub_category}.`);
     });
