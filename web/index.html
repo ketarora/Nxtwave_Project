@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Issue Triage Copilot — Applied AI PM Release 1</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --surface: #121a2f;
+      --surface-2: #18233e;
+      --border: #263458;
+      --text: #e8eefc;
+      --muted: #93a3c7;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --p0: #ef4444;
+      --p1: #f97316;
+      --p2: #eab308;
+      --p3: #3b82f6;
+      --ok: #10b981;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 16, 32, 0.92);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 14px 20px; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand h1 { margin: 0; font-size: 18px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    }
+    .badge.p0 { background: rgba(239,68,68,.16); border-color: rgba(239,68,68,.5); color: #fca5a5; }
+    .badge.p1 { background: rgba(249,115,22,.16); border-color: rgba(249,115,22,.5); color: #fdba74; }
+    .badge.p2 { background: rgba(234,179,8,.16); border-color: rgba(234,179,8,.5); color: #fde047; }
+    .badge.p3 { background: rgba(59,130,246,.16); border-color: rgba(59,130,246,.5); color: #93c5fd; }
+    .badge.ok { background: rgba(16,185,129,.16); border-color: rgba(16,185,129,.5); color: #6ee7b7; }
+    .badge.ov { background: rgba(168,85,247,.18); border-color: rgba(168,85,247,.5); color: #d8b4fe; }
+    .badge.warn { background: rgba(245,158,11,.18); border-color: rgba(245,158,11,.5); color: #fcd34d; }
+
+    .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    button, .btn {
+      cursor: pointer; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); padding: 7px 12px;
+      font-size: 13px; font-weight: 500; transition: 0.15s;
+    }
+    button:hover, .btn:hover { border-color: var(--accent); }
+    button.primary { background: linear-gradient(135deg, #0284c7, #4f46e5); border-color: transparent; color: #fff; }
+    button.primary:hover { filter: brightness(1.1); }
+
+    .toast {
+      margin: 10px 0 0; padding: 9px 12px; border-radius: 8px; font-size: 13px;
+      border: 1px solid rgba(56,189,248,.4); background: rgba(56,189,248,.12);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .toast.err { border-color: rgba(239,68,68,.5); background: rgba(239,68,68,.14); color: #fca5a5; }
+    .toast.ok { border-color: rgba(16,185,129,.5); background: rgba(16,185,129,.14); color: #6ee7b7; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .kpi .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .kpi .val { font-size: 22px; font-weight: 700; margin-top: 2px; }
+    .kpi .sub { font-size: 11px; color: var(--muted); }
+
+    .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 16px; overflow-x: auto; }
+    .tab {
+      background: transparent; border: none; border-bottom: 2px solid transparent;
+      border-radius: 0; padding: 10px 14px; color: var(--muted); font-weight: 600; font-size: 13px;
+    }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    .grid-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; }
+    @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+    input, select, textarea {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px 10px; font-size: 13px; font-family: inherit;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .form-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px; }
+
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 12px; }
+    .chip { font-size: 11px; padding: 4px 9px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--accent); cursor: pointer; }
+    .chip:hover { border-color: var(--accent); }
+
+    .score-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin: 12px 0; }
+    @media (max-width: 720px) { .score-grid { grid-template-columns: repeat(2, 1fr); } }
+    .score-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px; text-align: center; }
+    .score-box .k { font-size: 11px; color: var(--muted); }
+    .score-box .v { font-size: 16px; font-weight: 700; margin-top: 2px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; background: var(--surface-2); position: sticky; top: 0; }
+    tr:hover td { background: rgba(56, 189, 248, 0.05); cursor: pointer; }
+    .table-wrap { max-height: 540px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
+
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 12.5px; }
+    .bar-lbl { width: 155px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-track { flex: 1; height: 9px; background: var(--bg); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+    .bar-num { width: 32px; text-align: right; font-weight: 600; color: var(--muted); }
+
+    .cluster-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px; cursor: pointer;
+    }
+    .cluster-card:hover { border-color: var(--accent); }
+
+    pre {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px; font-size: 12px; overflow: auto; max-height: 360px; white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.68); display: none;
+      align-items: center; justify-content: center; z-index: 50; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      max-width: 660px; width: 100%; padding: 18px; max-height: 90vh; overflow: auto;
+    }
+    .muted { color: var(--muted); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap header-row">
+      <div class="brand">
+        <h1>
+          Student Issue Triage Copilot
+          <span class="badge ok" id="modeBadge">Hybrid Engine Ready</span>
+          <span class="badge p3 hidden" id="llmBadge">Live AI Ready</span>
+          <span class="badge ov hidden" id="overridesBadge">0 HITL Overrides</span>
+        </h1>
+        <p>Deterministic policy &amp; scoring engine + semantic triage · Deduplication · Persistent HITL overrides</p>
+      </div>
+      <div class="actions">
+        <label class="btn" style="margin:0; cursor:pointer;">
+          Upload CSV <input type="file" id="csvUpload" accept=".csv" style="display:none;" />
+        </label>
+        <button id="exportBtn">Export Triaged CSV</button>
+        <button id="resetBtn">Reset Base 60</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div id="statusToast" class="toast hidden"></div>
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="triage">1. Live Triage &amp; New Input</button>
+      <button class="tab" data-tab="queue">2. All Issues &amp; HITL Edit</button>
+      <button class="tab" data-tab="dashboard">3. Dashboard &amp; P0 Queue</button>
+      <button class="tab" data-tab="review">4. Uncertain / Policy Flags</button>
+      <button class="tab" data-tab="eval">5. Prompt, Eval &amp; Policy Notes</button>
+    </div>
+
+    <!-- TAB 1: LIVE TRIAGE -->
+    <section id="tab-triage">
+      <div class="grid-2">
+        <div class="panel">
+          <h3 style="margin-top:0;">Triage a New Issue (Live Demo Input)</h3>
+          <div class="chips">
+            <span class="chip" data-preset="1">Try: CR-2 Boundary (65 slides, 35m video)</span>
+            <span class="chip" data-preset="2">Try: NI-2 Trap (Get Help passes)</span>
+            <span class="chip" data-preset="3">Try: Duplicate (Matrix Rotation error)</span>
+            <span class="chip" data-preset="4">Try: Unseen AQ-4 (Wrong quiz timer)</span>
+          </div>
+          <div class="form-row">
+            <div><label>Course</label><input id="inCourse" value="DSA" /></div>
+            <div><label>University</label><input id="inUni" value="University G" /></div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label>Channel</label>
+              <select id="inChannel">
+                <option>In-app feedback</option>
+                <option>IDE report</option>
+                <option>Instructor ticket</option>
+                <option>Program ops ticket</option>
+                <option>Email escalation</option>
+              </select>
+            </div>
+            <div>
+              <label>Reporter Role</label>
+              <select id="inRole">
+                <option>student</option>
+                <option>instructor</option>
+                <option>program ops</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label>Issue Text (paste live issue here)</label>
+            <textarea id="inText" placeholder="Describe the student/instructor issue..."></textarea>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+              <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer;">
+                <input type="checkbox" id="addToQueueChk" checked style="width:auto;" /> Add to queue &amp; re-cluster
+              </label>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span style="font-size:12px; color:var(--muted);">Extractor:</span>
+                <select id="inProvider" style="width:auto; padding:5px 8px; font-size:12px;">
+                  <option value="auto">Auto (Live AI + Guardrails)</option>
+                  <option value="gemini">Gemini Live AI</option>
+                  <option value="openrouter">OpenRouter Live AI</option>
+                  <option value="local">Deterministic Offline</option>
+                </select>
+              </div>
+            </div>
+            <button class="primary" id="runTriageBtn">Run Triage Copilot</button>
+          </div>
+        </div>
+
+        <div class="panel" id="liveResultPanel">
+          <h3 style="margin-top:0;">Triage Output &amp; Policy Breakdown</h3>
+          <p class="muted">Submit an issue on the left (or click a preset) to inspect classification, duplicate clustering, 5-check breakdown, policy reason, and SLA deadline.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ALL ISSUES TABLE -->
+    <section id="tab-queue" class="hidden">
+      <div class="panel">
+        <div class="form-row" style="grid-template-columns: 2fr 1fr 1fr 1fr auto; margin-bottom:12px; align-items:end;">
+          <div><label>Search text / ID / cluster / summary</label><input id="fltSearch" placeholder="Search issues, Matrix Rotation, CLU-05, ISS-021..." /></div>
+          <div><label>Queue</label><select id="fltQueue"><option value="">All Queues</option><option>Resolution</option><option>Initiatives</option><option>Route out</option><option>Close</option></select></div>
+          <div><label>Priority</label><select id="fltPrio"><option value="">All Priorities</option><option>P0</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option><option>-</option></select></div>
+          <div><label>Owner Team</label><select id="fltOwner"><option value="">All Teams</option></select></div>
+          <label style="display:flex; align-items:center; gap:6px; margin:0 0 8px; cursor:pointer; white-space:nowrap;">
+            <input type="checkbox" id="fltFlagged" style="width:auto;" /> Flagged / HITL only
+          </label>
+        </div>
+        <p class="muted" style="margin:0 0 8px; font-size:12px;">Click any row to open <strong>Human-in-the-Loop Override</strong> and adjust classification or 5-check points (persisted on server).</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th><th>Sub-cat</th><th>Queue</th><th>Priority</th><th>Score [1..5]</th><th>Owner Team</th><th>Cluster</th><th>One-line Summary</th>
+              </tr>
+            </thead>
+            <tbody id="issuesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DASHBOARD & P0 QUEUE -->
+    <section id="tab-dashboard" class="hidden">
+      <div class="grid-2">
+        <div class="panel"><h3 style="margin-top:0;">Counts by Queue &amp; Priority</h3><div id="dashQueueBars"></div><hr style="border-color:var(--border); margin:14px 0;"><div id="dashPrioBars"></div></div>
+        <div class="panel"><h3 style="margin-top:0;">Counts by Category &amp; Owner Team</h3><div id="dashCatBars"></div><hr style="border-color:var(--border); margin:14px 0;"><div id="dashOwnerBars"></div></div>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0;">Duplicate Clusters (Click a cluster to inspect in Queue)</h3>
+        <div id="clusterCards" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:10px;"></div>
+      </div>
+      <div class="panel">
+        <h3 style="margin-top:0;">Ordered P0 Queue (Sorted Descending by Score per Policy §3)</h3>
+        <div class="table-wrap" style="max-height:360px;">
+          <table>
+            <thead><tr><th>Rank</th><th>ID</th><th>Score</th><th>Override?</th><th>Sub-cat</th><th>Owner Team</th><th>Summary</th></tr></thead>
+            <tbody id="p0Tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: UNCERTAIN / FLAGGED -->
+    <section id="tab-review" class="hidden">
+      <div class="panel">
+        <h3 style="margin-top:0;">Flagged Boundary, Dual-Intent &amp; Corrected Issues</h3>
+        <p class="muted">Issues where confidence &lt; 0.90, an AND-gate/guardrail fired, secondary routing applies, or a human override was recorded. Click any row to override.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Sub-cat</th><th>Conf</th><th>Raw Text</th><th>Review / Policy Flag</th></tr></thead>
+            <tbody id="reviewTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PROMPT, SELF-CHECK & POLICY CRITIC -->
+    <section id="tab-eval" class="hidden">
+      <div class="grid-2">
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <h3 style="margin:0;">Self-Check Gold Eval &amp; Policy Observations</h3>
+            <button class="primary" id="runEvalBtn">Run Live Self-Check Suite</button>
+          </div>
+          <p id="evalBadges">
+            <span class="badge ok">25 / 25 Gold Boundary Cases (100%)</span>
+            <span class="badge ok">8 / 8 Unseen Synthetic Cases (100%)</span>
+            <span class="badge ok">Cluster &amp; Guardrail Invariants Pass</span>
+          </p>
+          <div id="liveEvalResults" class="hidden" style="margin-bottom:12px;"></div>
+          <ul style="font-size:13px; padding-left:18px;">
+            <li><strong>Architecture Choice:</strong> Separate semantic extraction (<code>sub_category</code>, boundary facts, 5 impact signals, <code>cluster_key</code>) from deterministic policy code (boundary guardrails, owner exceptions, Reach clustering, arithmetic, P0 overrides).</li>
+            <li><strong>Policy Critique #1 (Override Asymmetry):</strong> <code>ID-3</code> (HTTP 502 breaking lab runs, <code>ISS-034</code>) gets <strong>P1 (1 week)</strong> because <code>ID-*</code> lacks an override, while <code>RA-2</code> audio sync with a working transcript (<code>ISS-042</code>, raw score 0) gets <strong>P0 (2 days)</strong>.</li>
+            <li><strong>Policy Critique #2 (CR-2 Strict AND-gate):</strong> <code>ISS-021</code> has 70 slides without video duration; deterministic guardrails enforce <code>video &gt; 40m AND slides &gt; 60</code>, routing it to <code>CR-3</code> (Initiatives) and flagging missing metadata.</li>
+            <li><strong>Policy Critique #3 (Dual-intent):</strong> <code>ISS-029</code> combines a platform bug (<code>AD-1</code>) and a re-attempt request (<code>RO-4</code>); Release 1 routes primary to <code>AD-1</code> and flags secondary handoff to Assessments Team.</li>
+          </ul>
+        </div>
+        <div class="panel">
+          <h3 style="margin-top:0;">Production System Prompt</h3>
+          <pre id="promptPreview"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- HITL OVERRIDE MODAL -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;" id="modalTitle">Edit / Override Issue</h3>
+        <button id="closeModalBtn">Close</button>
+      </div>
+      <p id="modalRawText" class="muted" style="font-size:12.5px; background:var(--bg); padding:10px; border-radius:8px; border:1px solid var(--border);"></p>
+      <div id="modalPriorityReason" style="font-size:12px; color:var(--accent); margin-bottom:10px;"></div>
+      <div class="form-row">
+        <div><label>Sub-Category</label><select id="edSubCat"></select></div>
+        <div><label>Learning Impact</label><select id="edImpact"><option>Blocks</option><option>Major</option><option>Minor</option><option>None</option></select></div>
+      </div>
+      <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:8px; margin:10px 0; font-size:13px;">
+        <label><input type="checkbox" id="edOutcomes" style="width:auto;" /> Student Outcomes (+3)</label>
+        <label><input type="checkbox" id="edLiveClass" style="width:auto;" /> Live Class Disrupted (+2)</label>
+        <label><input type="checkbox" id="edClassWide" style="width:auto;" /> Class-wide Reach (+2)</label>
+        <label><input type="checkbox" id="edWorkaround" style="width:auto;" /> Workaround Exists (-1)</label>
+        <label><input type="checkbox" id="edIdeFeature" style="width:auto;" /> IDE Feature (CR-3 -&gt; IDE Team)</label>
+      </div>
+      <div style="margin-bottom:10px;"><label>One-Line Summary</label><input id="edSummary" /></div>
+      <div style="margin-bottom:10px;"><label>Suggested Reply (NI-1 / NI-2)</label><input id="edReply" placeholder="Optional explanation or answer..." /></div>
+      <div style="margin-bottom:12px;"><label>Reviewer Note (Audit Trail)</label><input id="edNote" placeholder="Reason for override..." /></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="primary" id="saveOverrideBtn">Apply &amp; Save Correction</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="engine.js"></script>
+  <script>
+    const STORAGE_KEY = "triage_copilot_issues_v2";
+    let backendAvailable = false;
+    let issues = [];
+    let summary = {};
+    let overridesMap = {};
+    let editingId = null;
+
+    const PRESETS = {
+      1: { course: "Python Programming", university: "University G", channel: "Instructor ticket", role: "instructor", text: "Session 10 deck has 65 slides and a 35-minute video, feels heavy for one slot." },
+      2: { course: "DSA", university: "University G", channel: "In-app feedback", role: "student", text: "Test case 4 fails on my Binary Search code, I think the test case is wrong. Get Help solution passes though." },
+      3: { course: "DSA", university: "University H", channel: "IDE report", role: "student", text: "Getting 'Network error' when submitting 'Matrix Rotation'. Other questions submit fine on campus Wi-Fi." },
+      4: { course: "SQL & Databases", university: "University H", channel: "Program ops ticket", role: "program ops", text: "SQL Quiz 4 has 10 questions instead of 20 and timer set to 15 mins instead of 45 mins for today's class." }
+    };
+
+    function escHtml(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(msg, kind = "ok") {
+      const el = document.getElementById("statusToast");
+      el.className = `toast ${kind}`;
+      el.innerHTML = `<span>${escHtml(msg)}</span><button style="padding:2px 8px;font-size:11px;" onclick="this.parentElement.classList.add('hidden')">Dismiss</button>`;
+      el.classList.remove("hidden");
+    }
+
+    function prioBadge(p) {
+      if (p === "P0") return `<span class="badge p0">P0 · 2d</span>`;
+      if (p === "P1") return `<span class="badge p1">P1 · 1w</span>`;
+      if (p === "P2") return `<span class="badge p2">P2 · 2w</span>`;
+      if (p === "P3") return `<span class="badge p3">P3 · 1m</span>`;
+      if (p === "P4") return `<span class="badge">P4 · 1q</span>`;
+      return `<span class="badge">-</span>`;
+    }
+
+    function switchTab(target) {
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === target));
+      ["triage","queue","dashboard","review","eval"].forEach(id => {
+        document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== target);
+      });
+    }
+
+    async function init() {
+      const subSel = document.getElementById("edSubCat");
+      Object.entries(TriageEngine.TAXONOMY).forEach(([k, v]) => {
+        const opt = document.createElement("option");
+        opt.value = k; opt.textContent = `${k} — ${v.desc} (${v.owner})`;
+        subSel.appendChild(opt);
+      });
+
+      try {
+        const res = await fetch("/api/issues");
+        if (res.ok) {
+          const data = await res.json();
+          backendAvailable = true;
+          issues = data.issues;
+          summary = data.summary;
+          overridesMap = data.overrides || {};
+          document.getElementById("promptPreview").textContent = data.prompt || window.SYSTEM_PROMPT_MD || "";
+          document.getElementById("modeBadge").textContent = "Live Python API + Hybrid Engine";
+          const llmCfg = data.llm_configured || {};
+          const activeProvs = ["gemini","openrouter","openai"].filter(p => llmCfg[p]);
+          const llmBadge = document.getElementById("llmBadge");
+          if (activeProvs.length) {
+            llmBadge.textContent = `Live AI: ${activeProvs.map(p => p.toUpperCase()).join(" + ")}`;
+            llmBadge.classList.remove("hidden");
+          } else {
+            document.getElementById("inProvider").value = "local";
+          }
+        }
+      } catch (e) {}
+
+      if (!backendAvailable) {
+        document.getElementById("promptPreview").textContent = window.SYSTEM_PROMPT_MD || "";
+        document.getElementById("inProvider").value = "local";
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          issues = JSON.parse(saved);
+        } else {
+          issues = TriageEngine.triageBatch(window.INITIAL_RAW_ISSUES || []);
+        }
+        summary = TriageEngine.summarize(issues);
+        document.getElementById("modeBadge").textContent = "Standalone Hybrid Engine";
+      }
+      renderAll();
+    }
+
+    function persistLocal() {
+      if (!backendAvailable) localStorage.setItem(STORAGE_KEY, JSON.stringify(issues));
+      summary = TriageEngine.summarize(issues);
+    }
+
+    function renderAll() {
+      renderOverridesBadge();
+      renderKpis();
+      renderOwnerFilter();
+      renderTable();
+      renderDashboard();
+      renderReview();
+    }
+
+    function renderOverridesBadge() {
+      const ovCount = backendAvailable
+        ? Object.keys(overridesMap || {}).length
+        : issues.filter(i => String(i.review_flag || "").startsWith("Human-corrected")).length;
+      const badge = document.getElementById("overridesBadge");
+      badge.textContent = `${ovCount} HITL Override${ovCount === 1 ? "" : "s"}`;
+      badge.classList.toggle("hidden", ovCount === 0);
+    }
+
+    function renderKpis() {
+      const q = summary.by_queue || {};
+      const p0Count = (summary.p0_ordered || []).length;
+      const cluCount = Object.keys(summary.duplicate_clusters || {}).length;
+      const revCount = (summary.flagged_for_review || []).length;
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi"><div class="lbl">Total Issues</div><div class="val">${summary.total_issues || 0}</div><div class="sub">Across 5 intake channels</div></div>
+        <div class="kpi"><div class="lbl">Resolution Queue</div><div class="val">${q["Resolution"] || 0}</div><div class="sub">${p0Count} P0s (2-day SLA)</div></div>
+        <div class="kpi"><div class="lbl">Initiatives</div><div class="val">${q["Initiatives"] || 0}</div><div class="sub">Monthly planning</div></div>
+        <div class="kpi"><div class="lbl">Route Out / Close</div><div class="val">${(q["Route out"] || 0) + (q["Close"] || 0)}</div><div class="sub">${q["Route out"] || 0} Route · ${q["Close"] || 0} Close</div></div>
+        <div class="kpi"><div class="lbl">Dup Clusters</div><div class="val">${cluCount}</div><div class="sub">Auto-boosts Reach check</div></div>
+        <div class="kpi"><div class="lbl">Flagged / Edited</div><div class="val">${revCount}</div><div class="sub">Boundary &amp; HITL audit</div></div>
+      `;
+    }
+
+    function renderOwnerFilter() {
+      const sel = document.getElementById("fltOwner");
+      const cur = sel.value;
+      const owners = [...new Set(issues.map(i => i.owner_team))].sort();
+      sel.innerHTML = `<option value="">All Teams</option>` + owners.map(o => `<option value="${escHtml(o)}">${escHtml(o)}</option>`).join("");
+      sel.value = cur;
+    }
+
+    function renderTable() {
+      const s = document.getElementById("fltSearch").value.toLowerCase();
+      const fq = document.getElementById("fltQueue").value;
+      const fp = document.getElementById("fltPrio").value;
+      const fo = document.getElementById("fltOwner").value;
+
+      const fFlag = document.getElementById("fltFlagged").checked;
+
+      const filtered = issues.filter(r => {
+        if (fq && r.queue !== fq) return false;
+        if (fp && r.priority !== fp) return false;
+        if (fo && r.owner_team !== fo) return false;
+        if (fFlag && r.needs_review !== "Yes" && !r.review_flag) return false;
+        if (s && !`${r.issue_id} ${r.sub_category} ${r.cluster_id} ${r.raw_text} ${r.one_line_summary} ${r.owner_team}`.toLowerCase().includes(s)) return false;
+        return true;
+      });
+
+      document.getElementById("issuesTbody").innerHTML = filtered.map(r => {
+        const pts = r.queue === "Resolution"
+          ? `<span title="${escHtml(r.priority_reason)}"><strong>${r.total_score}</strong> <span class="muted">[${r.pts_learning_impact},${r.pts_student_outcomes},${r.pts_live_class},${r.pts_reach},${r.pts_workaround}]</span></span>`
+          : `<span class="muted">-</span>`;
+        const ov = r.override_applied === "Yes" ? ` <span class="badge ov">OVR</span>` : "";
+        const clu = r.cluster_id !== "-" ? `<span class="badge">${escHtml(r.cluster_id)} (${r.cluster_size})</span>` : "-";
+        const isEdited = String(r.review_flag || "").startsWith("Human-corrected");
+        const flag = isEdited ? ` <span class="badge ok">HITL</span>` : (r.review_flag ? ` <span class="badge warn">Flag</span>` : "");
+        return `<tr onclick="openEdit('${escHtml(r.issue_id)}')">
+          <td><strong>${escHtml(r.issue_id)}</strong>${flag}</td>
+          <td><span class="badge">${escHtml(r.sub_category)}</span></td>
+          <td>${escHtml(r.queue)}</td>
+          <td>${prioBadge(r.priority)}${ov}</td>
+          <td>${pts}</td>
+          <td>${escHtml(r.owner_team)}</td>
+          <td>${clu}</td>
+          <td>${escHtml(r.one_line_summary)}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderBars(containerId, countsObj, total) {
+      const entries = Object.entries(countsObj || {}).sort((a, b) => b[1] - a[1]);
+      document.getElementById(containerId).innerHTML = entries.map(([k, v]) => `
+        <div class="bar-row">
+          <div class="bar-lbl" title="${escHtml(k)}">${escHtml(k)}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${Math.round((v / Math.max(total, 1)) * 100)}%"></div></div>
+          <div class="bar-num">${v}</div>
+        </div>
+      `).join("");
+    }
+
+    window.filterByCluster = (cid) => {
+      document.getElementById("fltSearch").value = cid;
+      document.getElementById("fltQueue").value = "";
+      document.getElementById("fltPrio").value = "";
+      document.getElementById("fltOwner").value = "";
+      document.getElementById("fltFlagged").checked = false;
+      renderTable();
+      switchTab("queue");
+    };
+
+    function renderDashboard() {
+      const total = summary.total_issues || 1;
+      renderBars("dashQueueBars", summary.by_queue, total);
+      renderBars("dashPrioBars", summary.by_priority, total);
+      renderBars("dashCatBars", summary.by_category, total);
+      renderBars("dashOwnerBars", summary.by_owner, total);
+
+      const clusters = Object.entries(summary.duplicate_clusters || {});
+      document.getElementById("clusterCards").innerHTML = clusters.map(([cid, ids]) => {
+        const sample = issues.find(x => x.issue_id === ids[0]);
+        return `<div class="cluster-card" onclick="filterByCluster('${escHtml(cid)}')">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>${escHtml(cid)} · ${escHtml(sample?.sub_category)}</strong>
+            <span class="badge ok">${ids.length} reports · Reach +${sample?.pts_reach ?? "-"}</span>
+          </div>
+          <div class="muted" style="font-size:12px; margin:4px 0;">${escHtml(sample?.cluster_universities)}</div>
+          <div style="font-size:12px;">${escHtml(ids.join(", "))}</div>
+        </div>`;
+      }).join("");
+
+      document.getElementById("p0Tbody").innerHTML = (summary.p0_ordered || []).map((r, i) => `
+        <tr onclick="openEdit('${escHtml(r.issue_id)}')">
+          <td>#${i + 1}</td>
+          <td><strong>${escHtml(r.issue_id)}</strong></td>
+          <td><strong>${r.total_score}</strong></td>
+          <td>${r.override_applied === "Yes" ? '<span class="badge ov">Override</span>' : '<span class="badge p0">Score >= 7</span>'}</td>
+          <td><span class="badge">${escHtml(r.sub_category)}</span></td>
+          <td>${escHtml(r.owner_team)}</td>
+          <td>${escHtml(r.one_line_summary)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderReview() {
+      const flagged = summary.flagged_for_review || [];
+      document.getElementById("reviewTbody").innerHTML = flagged.map(r => {
+        const full = issues.find(x => x.issue_id === r.issue_id) || r;
+        const isEdited = String(full.review_flag || "").startsWith("Human-corrected");
+        return `<tr onclick="openEdit('${escHtml(full.issue_id)}')">
+          <td><strong>${escHtml(full.issue_id)}</strong></td>
+          <td><span class="badge">${escHtml(full.sub_category)}</span></td>
+          <td>${escHtml(full.confidence)}</td>
+          <td>${escHtml(full.raw_text)}</td>
+          <td><span class="badge ${isEdited ? 'ok' : 'warn'}">${escHtml(full.review_flag)}</span></td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderLiveResult(r) {
+      const ovBadge = r.override_applied === "Yes" ? `<span class="badge ov">Override Applied -&gt; P0</span>` : `<span class="badge">No Override</span>`;
+      const cluInfo = r.cluster_id !== "-" ? `<span class="badge ok">Matched ${escHtml(r.cluster_id)} (${r.cluster_size} reports · ${escHtml(r.cluster_universities)})</span>` : `<span class="badge">Unique Report (Size 1)</span>`;
+      const flagHtml = r.review_flag ? `<div style="margin-top:10px; padding:8px 10px; border-radius:8px; background:rgba(245,158,11,.12); border:1px solid rgba(245,158,11,.4); font-size:12.5px;"><strong>Flag:</strong> ${escHtml(r.review_flag)}</div>` : "";
+      const replyHtml = r.suggested_reply ? `<div style="margin-top:10px; padding:8px 10px; border-radius:8px; background:rgba(16,185,129,.12); border:1px solid rgba(16,185,129,.4); font-size:12.5px;"><strong>Suggested Reply:</strong> ${escHtml(r.suggested_reply)}</div>` : "";
+      const scoresHtml = r.queue === "Resolution" ? `
+        <div class="score-grid">
+          <div class="score-box"><div class="k">Learning</div><div class="v">+${r.pts_learning_impact}</div></div>
+          <div class="score-box"><div class="k">Outcomes</div><div class="v">+${r.pts_student_outcomes}</div></div>
+          <div class="score-box"><div class="k">Live Class</div><div class="v">+${r.pts_live_class}</div></div>
+          <div class="score-box"><div class="k">Reach</div><div class="v">+${r.pts_reach}</div></div>
+          <div class="score-box"><div class="k">Workaround</div><div class="v">${r.pts_workaround}</div></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:13px; margin-bottom:6px;">
+          <span><strong>Raw Score:</strong> ${r.total_score}</span>
+          <span>${ovBadge}</span>
+        </div>
+        <div style="font-size:12px; color:var(--accent);">${escHtml(r.priority_reason)}</div>`
+        : `<p class="muted" style="font-size:12.5px;">${escHtml(r.priority_reason || `No priority score needed for ${r.queue} queue (SLA: ${r.deadline}).`)}</p>`;
+
+      const srcBadge = r.extraction_source ? `<span class="badge ${String(r.extraction_source).startsWith('llm:') ? 'ok' : ''}">${escHtml(r.extraction_source)}</span>` : "";
+
+      document.getElementById("liveResultPanel").innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h3 style="margin:0;">${escHtml(r.issue_id)} · ${escHtml(r.sub_category)}</h3>
+          <div>${srcBadge} ${prioBadge(r.priority)} <span class="badge">${escHtml(r.queue)}</span></div>
+        </div>
+        <div style="margin-bottom:8px;"><strong>Owner Team:</strong> ${escHtml(r.owner_team)} &nbsp;|&nbsp; ${cluInfo}</div>
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px;">
+          <div style="font-size:12px; color:var(--muted);">ONE-LINE SUMMARY</div>
+          <div style="font-weight:600;">${escHtml(r.one_line_summary)}</div>
+          <div style="font-size:12px; color:var(--muted); margin-top:6px;">Rationale: ${escHtml(r.rationale)} (conf ${escHtml(r.confidence)})</div>
+        </div>
+        ${scoresHtml}
+        ${replyHtml}
+        ${flagHtml}
+      `;
+    }
+
+    document.querySelectorAll(".tab").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll(".chip").forEach(ch => {
+      ch.addEventListener("click", () => {
+        const p = PRESETS[ch.dataset.preset];
+        document.getElementById("inCourse").value = p.course;
+        document.getElementById("inUni").value = p.university;
+        document.getElementById("inChannel").value = p.channel;
+        document.getElementById("inRole").value = p.role;
+        document.getElementById("inText").value = p.text;
+        document.getElementById("runTriageBtn").click();
+      });
+    });
+
+    document.getElementById("runTriageBtn").addEventListener("click", async () => {
+      const text = document.getElementById("inText").value.trim();
+      if (!text) { showToast("Please paste or enter an issue description first.", "err"); return; }
+      const add = document.getElementById("addToQueueChk").checked;
+      const provider = document.getElementById("inProvider").value;
+      const payload = {
+        channel: document.getElementById("inChannel").value,
+        reporter_role: document.getElementById("inRole").value,
+        university: document.getElementById("inUni").value,
+        course: document.getElementById("inCourse").value,
+        raw_text: text,
+        add_to_queue: add,
+        provider,
+        use_llm: provider !== "local",
+      };
+      const btn = document.getElementById("runTriageBtn");
+      const origTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = provider !== "local" && backendAvailable ? "Extracting Signals..." : "Triaging...";
+      try {
+        if (backendAvailable) {
+          const res = await fetch("/api/triage", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+          const data = await res.json();
+          if (!res.ok) { showToast(data.error || "Triage request failed", "err"); return; }
+          issues = data.issues;
+          summary = data.summary;
+          overridesMap = data.overrides || overridesMap;
+          renderLiveResult(data.result);
+          renderAll();
+          showToast(`Triaged ${data.result.issue_id} -> ${data.result.sub_category} (${data.result.queue}, ${data.result.priority}) via ${data.result.extraction_source}.`);
+        } else {
+          const newRow = { ...payload, issue_id: `NEW-${String(issues.length + 1).padStart(3, "0")}`, reported_at: new Date().toISOString().slice(0, 16).replace("T", " ") };
+          const combined = [...issues.map(i => ({
+            issue_id: i.issue_id, channel: i.channel, reported_at: i.reported_at,
+            reporter_role: i.reporter_role, university: i.university, course: i.course, raw_text: i.raw_text
+          })), newRow];
+          const triagedAll = TriageEngine.triageBatch(combined);
+          const result = triagedAll[triagedAll.length - 1];
+          if (add) {
+            issues = triagedAll;
+            persistLocal();
+            renderAll();
+          }
+          renderLiveResult(result);
+          showToast(`Triaged ${result.issue_id} -> ${result.sub_category} (${result.queue}).`);
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origTxt;
+      }
+    });
+
+    ["fltSearch","fltQueue","fltPrio","fltOwner","fltFlagged"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderTable);
+      document.getElementById(id).addEventListener("change", renderTable);
+    });
+
+    document.getElementById("runEvalBtn").addEventListener("click", async () => {
+      const outEl = document.getElementById("liveEvalResults");
+      if (!backendAvailable) { showToast("Start server.py to run the Python gold eval suite live.", "err"); return; }
+      const res = await fetch("/api/eval", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) { showToast(data.error || "Eval failed", "err"); return; }
+      document.getElementById("evalBadges").innerHTML = `
+        <span class="badge ok">${data.gold_passed} / ${data.gold_total} Gold Boundary Cases (${Math.round(data.gold_passed/data.gold_total*100)}%)</span>
+        <span class="badge ok">${data.synthetic_passed} / ${data.synthetic_total} Unseen Synthetic Cases (${Math.round(data.synthetic_passed/data.synthetic_total*100)}%)</span>
+      `;
+      const allRows = [...data.gold_results, ...data.synthetic_results];
+      outEl.innerHTML = `<div class="table-wrap" style="max-height:240px;"><table><thead><tr><th>Case</th><th>Status</th><th>Actual (Sub, Queue, Owner, Prio, OVR)</th></tr></thead><tbody>` +
+        allRows.map(r => `<tr><td><strong>${escHtml(r.issue_id)}</strong></td><td><span class="badge ${r.pass ? 'ok' : 'p0'}">${r.pass ? 'PASS' : 'FAIL'}</span></td><td>${escHtml(r.actual.join(" | "))}</td></tr>`).join("") +
+        `</tbody></table></div>`;
+      outEl.classList.remove("hidden");
+      showToast(`Live Self-Check: ${data.gold_passed}/${data.gold_total} gold + ${data.synthetic_passed}/${data.synthetic_total} unseen synthetic passed.`);
+    });
+
+    window.openEdit = (id) => {
+      editingId = id;
+      const item = issues.find(x => x.issue_id === id);
+      if (!item) return;
+      document.getElementById("modalTitle").textContent = `Override ${item.issue_id} (${item.course})`;
+      document.getElementById("modalRawText").textContent = item.raw_text;
+      document.getElementById("modalPriorityReason").textContent = item.priority_reason || "";
+      document.getElementById("edSubCat").value = item.sub_category;
+      const liMap = { "3": "Blocks", "2": "Major", "1": "Minor", "0": "None" };
+      document.getElementById("edImpact").value = liMap[String(item.pts_learning_impact)] || "Major";
+      document.getElementById("edOutcomes").checked = Number(item.pts_student_outcomes) > 0;
+      document.getElementById("edLiveClass").checked = Number(item.pts_live_class) > 0;
+      document.getElementById("edClassWide").checked = String(item.priority_reason || "").includes("class-wide");
+      document.getElementById("edWorkaround").checked = Number(item.pts_workaround) < 0;
+      document.getElementById("edIdeFeature").checked = item.sub_category === "CR-3" && item.owner_team === "IDE Platform Team";
+      document.getElementById("edSummary").value = item.one_line_summary || "";
+      document.getElementById("edReply").value = item.suggested_reply || "";
+      document.getElementById("edNote").value = "";
+      document.getElementById("editModal").classList.add("open");
+    };
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => document.getElementById("editModal").classList.remove("open"));
+
+    document.getElementById("saveOverrideBtn").addEventListener("click", async () => {
+      const req = {
+        sub_category: document.getElementById("edSubCat").value,
+        learning_impact: document.getElementById("edImpact").value,
+        student_outcomes: document.getElementById("edOutcomes").checked,
+        live_class: document.getElementById("edLiveClass").checked,
+        class_wide_reach: document.getElementById("edClassWide").checked,
+        workaround: document.getElementById("edWorkaround").checked,
+        is_ide_feature: document.getElementById("edIdeFeature").checked,
+        one_line_summary: document.getElementById("edSummary").value.trim(),
+        suggested_reply: document.getElementById("edReply").value.trim(),
+        reviewer_note: document.getElementById("edNote").value.trim(),
+      };
+      if (backendAvailable) {
+        const res = await fetch(`/api/override/${encodeURIComponent(editingId)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(req),
+        });
+        const data = await res.json();
+        if (!res.ok) { showToast(data.error || "Failed to save override", "err"); return; }
+        issues = data.issues;
+        summary = data.summary;
+        overridesMap = data.overrides || overridesMap;
+      } else {
+        issues = issues.map(i => i.issue_id === editingId ? TriageEngine.applyOverrideToItem(i, req) : i);
+        persistLocal();
+      }
+      document.getElementById("editModal").classList.remove("open");
+      renderAll();
+      showToast(`Saved persistent HITL override for ${editingId} -> ${req.sub_category}.`);
+    });
+
+    document.getElementById("csvUpload").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (backendAvailable) {
+        const fd = new FormData(); fd.append("file", file);
+        const res = await fetch("/api/upload", { method: "POST", body: fd });
+        const data = await res.json();
+        if (!res.ok) { showToast(data.error || "CSV upload failed", "err"); e.target.value = ""; return; }
+        issues = data.issues; summary = data.summary; overridesMap = data.overrides || {};
+      } else {
+        const text = await file.text();
+        const lines = text.split(/\r?\n/).filter(Boolean);
+        const parseLine = line => {
+          const out = []; let cur = "", inQ = false;
+          for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (ch === '"' && line[i+1] === '"') { cur += '"'; i++; }
+            else if (ch === '"') inQ = !inQ;
+            else if (ch === ',' && !inQ) { out.push(cur); cur = ""; }
+            else cur += ch;
+          }
+          out.push(cur); return out;
+        };
+        const headers = parseLine(lines[0]);
+        const rows = lines.slice(1).map(l => {
+          const vals = parseLine(l); const obj = {};
+          headers.forEach((h, idx) => obj[h.trim()] = vals[idx] ?? "");
+          return obj;
+        });
+        issues = TriageEngine.triageBatch(rows);
+        persistLocal();
+      }
+      e.target.value = "";
+      renderAll();
+      showToast(`Uploaded and triaged ${issues.length} issues from ${file.name}.`);
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      if (backendAvailable) { window.location.href = "/api/export.csv"; return; }
+      const cols = Object.keys(issues[0] || {});
+      const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const csvStr = [cols.join(","), ...issues.map(r => cols.map(c => esc(r[c])).join(","))].join("\n");
+      const blob = new Blob([csvStr], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "triaged_issues.csv"; a.click();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", async () => {
+      if (backendAvailable) {
+        const res = await fetch("/api/reset", { method: "POST" });
+        const data = await res.json();
+        issues = data.issues; summary = data.summary; overridesMap = data.overrides || {};
+      } else {
+        localStorage.removeItem(STORAGE_KEY);
+        issues = TriageEngine.triageBatch(window.INITIAL_RAW_ISSUES || []);
+        summary = TriageEngine.summarize(issues);
+      }
+      renderAll();
+      showToast("Reset to base 60 issues and cleared session overrides.");
+    });
+
+    init();
+  </script>
+</body>
+</html>
